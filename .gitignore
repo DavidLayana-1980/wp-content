@@ -1,0 +1,17 @@
+# Ignorar todo por defecto en wp-content
+*
+
+# Permitir este archivo y carpetas base
+!.gitignore
+!themes/
+!plugins/
+
+# Permitir únicamente el tema y el plugin propios
+!themes/impactopositivo-theme/
+!themes/impactopositivo-theme/**
+!plugins/impactopositivo-core/
+!plugins/impactopositivo-core/**
+
+# Ignorar archivos innecesarios del sistema
+.DS_Store
+Thumbs.db
