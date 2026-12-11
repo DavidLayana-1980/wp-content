@@ -12,12 +12,12 @@ get_header();
 		<div class="ip-container" style="max-width:780px;">
 			<?php
 			ip_render_breadcrumbs( [
-				[ 'label' => __( 'Inicio', 'impactopositivo' ), 'url' => home_url( '/' ) ],
-				[ 'label' => __( 'Apadrinamiento NNA', 'impactopositivo' ), 'url' => get_post_type_archive_link( 'apadrinamiento' ) ],
+				[ 'label' => ip_t( 'Inicio' ), 'url' => ip_home_url() ],
+				[ 'label' => ip_t( 'Apadrinamiento NNA' ), 'url' => ip_archive_url( 'apadrinamiento', 'apadrinamiento' ) ],
 				[ 'label' => $codigo ],
 			] );
 			?>
-			<span class="ip-kicker"><?php esc_html_e( 'Perfil protegido · Salvaguarda NNA', 'impactopositivo' ); ?></span>
+			<span class="ip-kicker"><?php ip_te( 'Perfil protegido · Salvaguarda NNA' ); ?></span>
 			<h1><?php echo esc_html( $codigo ); ?></h1>
 			<?php if ( $rango ) : ?>
 				<p style="color:var(--ip-muted-text);"><?php echo esc_html( $rango ); ?></p>
@@ -29,8 +29,8 @@ get_header();
 			        data-dest-id="<?php echo (int) $pid; ?>"
 			        data-freq="monthly"
 			        data-amount="<?php echo (int) $monto; ?>"
-			        data-title="<?php echo esc_attr( 'Apadrinamiento: ' . $codigo ); ?>">
-				<?php printf( esc_html__( 'Iniciar acompañamiento ($%d / mes)', 'impactopositivo' ), (int) $monto ); ?>
+			        data-title="<?php echo esc_attr( ip_t( 'Apadrinamiento:' ) . ' ' . $codigo ); ?>">
+				<?php echo esc_html( sprintf( ip_t( 'Iniciar acompañamiento ($%d / mes)' ), (int) $monto ) ); ?>
 			</button>
 		</div>
 	</section>

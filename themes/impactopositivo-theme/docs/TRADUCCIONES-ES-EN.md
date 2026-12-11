@@ -1,51 +1,51 @@
-# Guía de Traducciones ES / EN y Sincronización (Polylang gratuito)
+# Guía de Arquitectura Bilingüe ES / EN (Polylang gratuito)
 
-> **Importante:** No se han traducido automáticamente los textos institucionales ni se ha inventado información de la ONG. Este documento lista los bloques que requieren traducción y revisión humana antes de publicar la versión en inglés.
+## 1. Cómo funciona la arquitectura implementada (sin duplicar plantillas)
 
-## 1. Configuración de Polylang en WordPress (plugin gratuito GPL)
+Todo el tema `impactopositivo-theme` y el plugin `impactopositivo-core` funcionan ahora con una arquitectura unificada:
 
-1. Instalar y activar **Polylang** (versión gratuita desde *Plugins → Añadir nuevo*).
-2. Crear dos idiomas en *Idiomas → Idiomas*:
-   - **Español (`es`, locale `es_EC`)** — Idioma predeterminado.
-   - **English (`en`, locale `en_US`)** — Segundo idioma.
-3. En *Idiomas → Ajustes → Modificaciones de URL*:
-   - Recomendado: *El idioma se establece desde el nombre del directorio en enlaces permanentes bonitos* y *Ocultar la información de idioma para el idioma predeterminado* (`/` para ES, `/en/` para EN). Polylang generará automáticamente las etiquetas `hreflang="es-EC"`, `hreflang="en-US"` y `x-default`.
-4. Verificar en *Idiomas → Ajustes → Tipos de entrada personalizados y taxonomías* que `proyecto`, `apadrinamiento`, `campana`, `recurso_biblioteca`, `documento_transp`, `linea_accion`, `categoria_transparencia` y `tema_biblioteca` estén activos (el plugin `impactopositivo-core` ya los habilita mediante filtros `pll_get_post_types` y `pll_get_taxonomies`).
-5. Los campos numéricos y técnicos (meta USD, recaudado, coordenadas lat/lng, estado, fechas, orden, precio) se sincronizan automáticamente mediante `pll_copy_post_metas`: **el equipo solo traduce los textos**.
+1. **Cadenas de interfaz (`Impacto Positivo UI`) y opciones del sitio (`Impacto Positivo`):**
+   - `plugins/impactopositivo-core/includes/i18n.php` registra automáticamente todas las cadenas de interfaz en **Idiomas → Traducciones de cadenas** (`pll_register_string`).
+   - Todas las plantillas usan `ip_t()`, `ip_te()` y `ip_ta()` (que consultan primero Polylang, luego un diccionario base en inglés si aún no se ha personalizado la cadena en el panel, y por último gettext nativo de WordPress si Polylang se desactiva).
+   - Los formularios AJAX (donación y contacto) y los textos de `main.js` / `map.js` respetan el idioma activo (`es` o `en`).
+2. **Rutas y enlaces conscientes del idioma:**
+   - `ip_home_url()`, `ip_blog_url()`, `ip_archive_url()` e `ip_get_page_url()` resuelven automáticamente el enlace de la versión en español (`/`) o inglés (`/en/`) usando `pll_home_url()` y `pll_get_post()`.
+3. **CPTs, taxonomías y metadatos sincronizados:**
+   - `proyecto`, `apadrinamiento`, `campana`, `recurso_biblioteca`, `documento_transp` y las taxonomías `linea_accion`, `categoria_transparencia` y `tema_biblioteca` se registran automáticamente en Polylang (`pll_get_post_types` y `pll_get_taxonomies`).
+   - Los campos técnicos (metas USD, recaudado, coordenadas lat/lng, fechas, estados, precios, URLs de archivos, acento y orden de líneas) se sincronizan automáticamente mediante `pll_copy_post_metas` y `pll_copy_term_metas`. Los textos se traducen libremente por idioma.
 
-## 2. Textos del sitio pendientes de traducción y revisión humana (ES → EN)
+---
 
-### A. Cadenas de interfaz del tema (`Text Domain: impactopositivo`)
-Traducir mediante **Loco Translate** (plugin gratuito) o archivo `languages/impactopositivo-en_US.po/.mo`:
-- Navegación y accesibilidad: *Saltar al contenido principal*, *Nosotros*, *Líneas de Acción*, *Proyectos*, *Biblioteca*, *Transparencia*, *Noticias*, *Contacto*, *Donar*, *Abrir menú de navegación*, *Cerrar menú*.
-- Estados y modalidades de proyectos: *En planificación*, *En recaudación*, *En ejecución*, *Ejecutado*, *Pausado*, *Recaudación comunitaria*, *Fondos propios*, *Cooperación externa*, *Financiamiento mixto*.
-- Formularios y modal de donación: etiquetas de campos, destino flexible (*Donación general*, *Línea de acción*, *Proyecto o campaña*, *Apadrinamiento NNA*), mensajes de validación y confirmación.
-- Biblioteca y Transparencia: filtros de formato/idioma/año y etiquetas de descarga.
+## 2. Pasos exactos en el panel de WordPress (LocalWP y Hostinger)
 
-### B. Opciones configurables en *Idiomas → Traducciones de cadenas* (grupo `Impacto Positivo`)
-- Nombre oficial en inglés (si usan traducción o mantienen *Asociación Impacto Positivo*).
-- Textos del Hero (sobretítulo, titular, subtítulo, botones).
-- 3 pasos de *Cómo funciona tu apoyo*.
-- Borradores validados de Misión, Visión, Valores y descripción del pie de página.
-- Instrucciones de transferencia bancaria internacional y nota sobre comisiones.
-
-### C. Las 8 Líneas de Acción (`linea_accion`)
-Crear la traducción vinculada en EN en *Proyectos → Líneas de Acción* (validando los nombres oficiales con la organización):
-1. Educación y desarrollo de capacidades → *(sugerencia borrador: Education and Capacity Building)*
-2. Salud y bienestar → *(Health and Well-being)*
-3. Desarrollo económico y economía solidaria → *(Economic Development and Solidarity Economy)*
-4. Medio ambiente y resiliencia comunitaria → *(Environment and Community Resilience)*
-5. Derechos, inclusión y protección → *(Rights, Inclusion and Protection)*
-6. Desarrollo comunitario → *(Community Development)*
-7. Deportes y recreación → *(Sports and Recreation)*
-8. Género y diversidad → *(Gender and Diversity)*
-
-### D. Páginas institucionales vinculadas (ES ↔ EN)
-Crear una página en ES y vincular su equivalente en EN con el mismo *Template*:
-- Portada (`front-page.php`)
-- Nosotros (`page-nosotros.php`) ↔ About Us
-- Cómo apoyar / Donar (`page-donar.php`) ↔ How to Support / Donate
-- Biblioteca (`page-biblioteca.php`) ↔ Library
-- Transparencia (`page-transparencia.php`) ↔ Transparency
-- Contacto (`page-contacto.php`) ↔ Contact
-- Privacidad y Salvaguarda (`page-privacidad.php`) ↔ Privacy & Safeguarding
+1. **Idiomas → Idiomas:**
+   - Confirma **Español (`es`, locale `es_EC`)** como **idioma predeterminado** (estrella marcada) e **English (`en`, locale `en_US`)** como segundo idioma.
+   - Si WordPress estaba instalado en inglés, cambia **Ajustes → Generales → Idioma del sitio** a **Español**.
+2. **Idiomas → Ajustes → Modificaciones de URL:**
+   - Selecciona *"El idioma se establece desde el nombre del directorio en enlaces permanentes bonitos"* y activa *"Ocultar la información de idioma para el idioma predeterminado"* (`/` para ES, `/en/` para EN).
+   - En **Idiomas → Ajustes → Tipos de entrada personalizados y taxonomías**, verifica que estén marcados todos los CPTs y taxonomías del proyecto y guarda.
+3. **Crear y vincular las páginas en inglés (`+` en la columna EN de Páginas):**
+   - **Inicio** ↔ **Home** *(crítico: sin esta página en EN vinculada a la portada estática, `/en/` devuelve 404).*
+   - **Nosotros** (`page-nosotros.php`) ↔ **About Us** (`about-us`, misma plantilla `Nosotros y Mapa de Territorios`).
+   - **Cómo apoyar / Donar** (`page-donar.php`) ↔ **How to Support / Donate** (`donate`, plantilla `Cómo Apoyar y Donar`).
+   - **Biblioteca** (`page-biblioteca.php`) ↔ **Library** (`library`, plantilla `Biblioteca y Libros Propios`).
+   - **Transparencia** (`page-transparencia.php`) ↔ **Transparency** (`transparency`, plantilla `Transparencia y Rendición de Cuentas`).
+   - **Contacto** (`page-contacto.php`) ↔ **Contact** (`contact`, plantilla `Contacto y Alianzas`).
+   - **Privacidad** (`page-privacidad.php`) ↔ **Privacy & Safeguarding** (`privacy`, plantilla `Privacidad, LOPDP y Salvaguarda NNA`).
+   - **Noticias** (página de entradas en *Ajustes → Lectura*) ↔ **News** (`news`).
+4. **Traducir las 8 Líneas de Acción (`Proyectos → Líneas de Acción`)** usando el botón `+` en EN (mientras no se creen, el tema muestra automáticamente los 8 nombres y descripciones base en inglés):
+   - Educación y desarrollo de capacidades ↔ *Education and Capacity Building*
+   - Salud y bienestar ↔ *Health and Well-being*
+   - Desarrollo económico y economía solidaria ↔ *Economic Development and Solidarity Economy*
+   - Medio ambiente y resiliencia comunitaria ↔ *Environment and Community Resilience*
+   - Derechos, inclusión y protección ↔ *Rights, Inclusion and Protection*
+   - Desarrollo comunitario ↔ *Community Development*
+   - Deportes y recreación ↔ *Sports and Recreation*
+   - Género y diversidad ↔ *Gender and Diversity*
+5. **Idiomas → Traducciones de cadenas:**
+   - Filtra por el grupo **`Impacto Positivo`** para revisar y aprobar las traducciones en inglés de los textos editables del Hero, Misión, Visión, Valores, pasos de transparencia y datos bancarios.
+   - Si deseas ajustar cualquier etiqueta de interfaz, filtra por **`Impacto Positivo UI`** y edítala directamente (sobrescribe el texto base sin tocar código).
+6. **Apariencia → Menús:**
+   - Si usas menús personalizados de WordPress, crea un menú para **Menú Principal Español** y otro para **Menú Principal English** y asígnalos en sus ubicaciones correspondientes de Polylang.
+7. **Ajustes → Enlaces permanentes:**
+   - Haz clic en **Guardar cambios** (dos veces si es necesario) para regenerar las reglas de `/en/` y purga la caché de LiteSpeed en Hostinger.

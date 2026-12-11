@@ -130,9 +130,11 @@
     const cfg = opts || {};
     lastFocusedEl = document.activeElement;
 
-    if (modalTitle) modalTitle.textContent = cfg.title || 'Apoyar a Impacto Positivo';
+    const defaultTitle = (typeof IP_CONFIG !== 'undefined' && IP_CONFIG.strings && IP_CONFIG.strings.defaultModalTitle) || 'Apoyar a Impacto Positivo';
+    const defaultDest = (typeof IP_CONFIG !== 'undefined' && IP_CONFIG.strings && IP_CONFIG.strings.defaultDestLabel) || 'Donación general';
+    if (modalTitle) modalTitle.textContent = cfg.title || defaultTitle;
     if (destTypeSelect && cfg.destType) destTypeSelect.value = cfg.destType;
-    if (destLabelInput) destLabelInput.value = cfg.title || 'Donación general';
+    if (destLabelInput) destLabelInput.value = cfg.title || defaultDest;
     if (destIdInput) destIdInput.value = cfg.destId || 0;
 
     selectedAmount = Number(cfg.amount) || 30;
@@ -214,8 +216,9 @@
     const trigger = e.target.closest('[data-ip-donate]');
     if (!trigger) return;
     e.preventDefault();
+    const defaultDest = (typeof IP_CONFIG !== 'undefined' && IP_CONFIG.strings && IP_CONFIG.strings.defaultDestLabel) || 'Donación general';
     window.openIpDonateModal({
-      title: trigger.dataset.title || 'Donación general',
+      title: trigger.dataset.title || defaultDest,
       destType: trigger.dataset.destType || 'general',
       destId: trigger.dataset.destId || 0,
       frequency: trigger.dataset.freq || 'once',

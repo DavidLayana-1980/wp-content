@@ -2,13 +2,13 @@
 /* Template Name: Nosotros y Mapa de Territorios */
 get_header();
 
-$intro   = ip_opt( 'nosotros_intro', '' );
-$mision  = ip_opt( 'mision_draft', '' );
-$vision  = ip_opt( 'vision_draft', '' );
+$intro       = ip_opt( 'nosotros_intro', '' );
+$mision      = ip_opt( 'mision_draft', '' );
+$vision      = ip_opt( 'vision_draft', '' );
 $valores_raw = ip_opt( 'valores_draft', '' );
-$valores = [];
+$valores     = [];
 foreach ( array_filter( array_map( 'trim', explode( "\n", (string) $valores_raw ) ) ) as $line ) {
-	$parts = array_map( 'trim', explode( '|', $line, 2 ) );
+	$parts     = array_map( 'trim', explode( '|', $line, 2 ) );
 	$valores[] = [
 		'titulo' => $parts[0] ?? '',
 		'desc'   => $parts[1] ?? '',
@@ -55,7 +55,7 @@ if ( $geo_query->have_posts() ) {
 			'lng'       => (float) $lng,
 			'color'     => $accent,
 			'url'       => get_permalink(),
-			'linkLabel' => __( 'Ver ficha del proyecto →', 'impactopositivo' ),
+			'linkLabel' => ip_t( 'Ver ficha del proyecto →' ),
 		];
 	}
 	wp_reset_postdata();
@@ -74,7 +74,7 @@ if ( empty( $map_points ) ) {
 			'lng'       => (float) $d['lng'],
 			'color'     => '#158C9B',
 			'url'       => $d['url'],
-			'linkLabel' => __( 'Explorar proyectos →', 'impactopositivo' ),
+			'linkLabel' => ip_t( 'Explorar proyectos →' ),
 		];
 	}
 }
@@ -85,11 +85,11 @@ if ( empty( $map_points ) ) {
 		<div class="ip-container">
 			<?php
 			ip_render_breadcrumbs( [
-				[ 'label' => __( 'Inicio', 'impactopositivo' ), 'url' => home_url( '/' ) ],
-				[ 'label' => __( 'Nosotros', 'impactopositivo' ) ],
+				[ 'label' => ip_t( 'Inicio' ), 'url' => ip_home_url() ],
+				[ 'label' => ip_t( 'Nosotros' ) ],
 			] );
 			?>
-			<span class="ip-kicker ip-kicker--on-dark"><?php esc_html_e( 'Identidad institucional', 'impactopositivo' ); ?></span>
+			<span class="ip-kicker ip-kicker--on-dark"><?php ip_te( 'Identidad institucional' ); ?></span>
 			<h1><?php echo esc_html( ip_opt( 'org_name', 'Asociación Impacto Positivo' ) ); ?></h1>
 			<p class="ip-page-hero__lead"><?php echo esc_html( $intro ); ?></p>
 		</div>
@@ -98,25 +98,25 @@ if ( empty( $map_points ) ) {
 	<section class="ip-section">
 		<div class="ip-container">
 			<div class="ip-notice" style="margin-bottom:28px;">
-				<strong><?php esc_html_e( 'Nota de revisión institucional:', 'impactopositivo' ); ?></strong>
-				<?php esc_html_e( 'La misión, visión y valores que se muestran a continuación son borradores editables coherentes con las ocho líneas de acción, pendientes de aprobación formal de la organización desde WordPress → Impacto Positivo.', 'impactopositivo' ); ?>
+				<strong><?php ip_te( 'Nota de revisión institucional:' ); ?></strong>
+				<?php ip_te( 'La misión, visión y valores que se muestran a continuación son borradores editables coherentes con las ocho líneas de acción, pendientes de aprobación formal de la organización desde WordPress → Impacto Positivo.' ); ?>
 			</div>
 
 			<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;margin-bottom:48px;">
 				<article class="ip-card" style="padding:28px;">
-					<span class="ip-kicker"><?php esc_html_e( 'Borrador editable', 'impactopositivo' ); ?></span>
-					<h2><?php esc_html_e( 'Misión (propuesta)', 'impactopositivo' ); ?></h2>
+					<span class="ip-kicker"><?php ip_te( 'Borrador editable' ); ?></span>
+					<h2><?php ip_te( 'Misión (propuesta)' ); ?></h2>
 					<p style="margin:0;color:var(--ip-muted-text);"><?php echo esc_html( $mision ); ?></p>
 				</article>
 				<article class="ip-card" style="padding:28px;">
-					<span class="ip-kicker"><?php esc_html_e( 'Borrador editable', 'impactopositivo' ); ?></span>
-					<h2><?php esc_html_e( 'Visión (propuesta)', 'impactopositivo' ); ?></h2>
+					<span class="ip-kicker"><?php ip_te( 'Borrador editable' ); ?></span>
+					<h2><?php ip_te( 'Visión (propuesta)' ); ?></h2>
 					<p style="margin:0;color:var(--ip-muted-text);"><?php echo esc_html( $vision ); ?></p>
 				</article>
 			</div>
 
-			<span class="ip-kicker"><?php esc_html_e( 'Principios orientadores (borrador editable)', 'impactopositivo' ); ?></span>
-			<h2 style="margin-bottom:24px;"><?php esc_html_e( 'Valores propuestos', 'impactopositivo' ); ?></h2>
+			<span class="ip-kicker"><?php ip_te( 'Principios orientadores (borrador editable)' ); ?></span>
+			<h2 style="margin-bottom:24px;"><?php ip_te( 'Valores propuestos' ); ?></h2>
 			<div class="ip-cards-grid">
 				<?php foreach ( $valores as $v ) : ?>
 					<article class="ip-card" style="padding:24px;">
@@ -136,20 +136,20 @@ if ( empty( $map_points ) ) {
 
 	<section id="mapa-intervencion" class="ip-section ip-section--white">
 		<div class="ip-container">
-			<span class="ip-kicker"><?php esc_html_e( 'Presencia en territorio', 'impactopositivo' ); ?></span>
-			<h2><?php esc_html_e( 'Mapa interactivo de proyectos', 'impactopositivo' ); ?></h2>
+			<span class="ip-kicker"><?php ip_te( 'Presencia en territorio' ); ?></span>
+			<h2><?php ip_te( 'Mapa interactivo de proyectos' ); ?></h2>
 			<p style="max-width:68ch;color:var(--ip-muted-text);margin-bottom:24px;">
 				<?php
 				if ( $using_demo_map ) {
-					esc_html_e( 'Mostrando ubicaciones demostrativas. Al ingresar latitud y longitud en cualquier proyecto en WordPress, el mapa se actualizará automáticamente y enlazará cada marcador a su ficha.', 'impactopositivo' );
+					ip_te( 'Mostrando ubicaciones demostrativas. Al ingresar latitud y longitud en cualquier proyecto en WordPress, el mapa se actualizará automáticamente y enlazará cada marcador a su ficha.' );
 				} else {
-					esc_html_e( 'Selecciona cualquier proyecto del listado o haz clic en un marcador del mapa para ver su detalle y acceder a la ficha completa.', 'impactopositivo' );
+					ip_te( 'Selecciona cualquier proyecto del listado o haz clic en un marcador del mapa para ver su detalle y acceder a la ficha completa.' );
 				}
 				?>
 			</p>
 
 			<div class="ip-map-layout">
-				<div class="ip-map-list" role="region" aria-label="<?php esc_attr_e( 'Listado de proyectos georreferenciados', 'impactopositivo' ); ?>">
+				<div class="ip-map-list" role="region" aria-label="<?php ip_ta( 'Listado de proyectos georreferenciados' ); ?>">
 					<?php foreach ( $map_points as $idx => $p ) : ?>
 						<button type="button" class="ip-map-item" data-point-index="<?php echo (int) $idx; ?>" aria-pressed="<?php echo 0 === $idx ? 'true' : 'false'; ?>">
 							<span class="ip-meta-line"><?php echo esc_html( $p['linea'] ); ?></span>
@@ -159,7 +159,7 @@ if ( empty( $map_points ) ) {
 					<?php endforeach; ?>
 				</div>
 
-				<div id="ip-territorio-map" role="region" aria-label="<?php esc_attr_e( 'Mapa interactivo de proyectos de Asociación Impacto Positivo', 'impactopositivo' ); ?>"></div>
+				<div id="ip-territorio-map" role="region" aria-label="<?php ip_ta( 'Mapa interactivo de proyectos de Asociación Impacto Positivo' ); ?>"></div>
 			</div>
 
 			<script type="application/json" id="ip-map-points-data"><?php echo wp_json_encode( $map_points, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ); ?></script>

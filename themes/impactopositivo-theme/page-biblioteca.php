@@ -62,14 +62,14 @@ $books_query = new WP_Query( [
 		<div class="ip-container">
 			<?php
 			ip_render_breadcrumbs( [
-				[ 'label' => __( 'Inicio', 'impactopositivo' ), 'url' => home_url( '/' ) ],
-				[ 'label' => __( 'Biblioteca', 'impactopositivo' ) ],
+				[ 'label' => ip_t( 'Inicio' ), 'url' => ip_home_url() ],
+				[ 'label' => ip_t( 'Biblioteca' ) ],
 			] );
 			?>
-			<span class="ip-kicker ip-kicker--on-dark"><?php esc_html_e( 'Conocimiento compartido', 'impactopositivo' ); ?></span>
-			<h1><?php esc_html_e( 'Biblioteca comunitaria y publicaciones', 'impactopositivo' ); ?></h1>
+			<span class="ip-kicker ip-kicker--on-dark"><?php ip_te( 'Conocimiento compartido' ); ?></span>
+			<h1><?php ip_te( 'Biblioteca comunitaria y publicaciones' ); ?></h1>
 			<p class="ip-page-hero__lead">
-				<?php esc_html_e( 'Material bibliográfico abierto en formatos PDF, EPUB y MOBI para comunidades, profesionales del desarrollo y organizaciones aliadas, junto a una sección independiente para libros propios de la asociación.', 'impactopositivo' ); ?>
+				<?php ip_te( 'Material bibliográfico abierto en formatos PDF, EPUB y MOBI para comunidades, profesionales del desarrollo y organizaciones aliadas, junto a una sección independiente para libros propios de la asociación.' ); ?>
 			</p>
 		</div>
 	</section>
@@ -77,45 +77,45 @@ $books_query = new WP_Query( [
 	<!-- Sección 1: Biblioteca abierta -->
 	<section class="ip-section">
 		<div class="ip-container">
-			<span class="ip-kicker"><?php esc_html_e( 'Acceso abierto (PDF · EPUB · MOBI)', 'impactopositivo' ); ?></span>
-			<h2 style="margin-bottom:20px;"><?php esc_html_e( 'Material bibliográfico de libre consulta', 'impactopositivo' ); ?></h2>
+			<span class="ip-kicker"><?php ip_te( 'Acceso abierto (PDF · EPUB · MOBI)' ); ?></span>
+			<h2 style="margin-bottom:20px;"><?php ip_te( 'Material bibliográfico de libre consulta' ); ?></h2>
 
-			<form method="get" action="<?php echo esc_url( $page_url ); ?>" class="ip-filter-form" aria-label="<?php esc_attr_e( 'Buscar y filtrar biblioteca', 'impactopositivo' ); ?>">
+			<form method="get" action="<?php echo esc_url( $page_url ); ?>" class="ip-filter-form" aria-label="<?php ip_ta( 'Buscar y filtrar biblioteca' ); ?>">
 				<div class="ip-field">
-					<label for="bib-q"><?php esc_html_e( 'Buscar por título o palabra clave', 'impactopositivo' ); ?></label>
-					<input type="search" id="bib-q" name="q" value="<?php echo esc_attr( $q_search ); ?>" placeholder="<?php esc_attr_e( 'Ej. agroecología, derechos…', 'impactopositivo' ); ?>">
+					<label for="bib-q"><?php ip_te( 'Buscar por título o palabra clave' ); ?></label>
+					<input type="search" id="bib-q" name="q" value="<?php echo esc_attr( $q_search ); ?>" placeholder="<?php ip_ta( 'Ej. agroecología, derechos…' ); ?>">
 				</div>
 				<div class="ip-field">
-					<label for="bib-linea"><?php esc_html_e( 'Línea / tema', 'impactopositivo' ); ?></label>
+					<label for="bib-linea"><?php ip_te( 'Línea / tema' ); ?></label>
 					<select id="bib-linea" name="linea">
-						<option value=""><?php esc_html_e( 'Todas las líneas', 'impactopositivo' ); ?></option>
+						<option value=""><?php ip_te( 'Todas las líneas' ); ?></option>
 						<?php foreach ( $lineas as $l ) : ?>
 							<option value="<?php echo esc_attr( $l->slug ); ?>" <?php selected( $q_linea, $l->slug ); ?>><?php echo esc_html( $l->name ); ?></option>
 						<?php endforeach; ?>
 					</select>
 				</div>
 				<div class="ip-field">
-					<label for="bib-formato"><?php esc_html_e( 'Formato', 'impactopositivo' ); ?></label>
+					<label for="bib-formato"><?php ip_te( 'Formato' ); ?></label>
 					<select id="bib-formato" name="formato">
-						<option value=""><?php esc_html_e( 'Todos (PDF, EPUB, MOBI)', 'impactopositivo' ); ?></option>
+						<option value=""><?php ip_te( 'Todos (PDF, EPUB, MOBI)' ); ?></option>
 						<option value="pdf" <?php selected( $q_formato, 'pdf' ); ?>>PDF</option>
 						<option value="epub" <?php selected( $q_formato, 'epub' ); ?>>EPUB</option>
 						<option value="mobi" <?php selected( $q_formato, 'mobi' ); ?>>MOBI</option>
 					</select>
 				</div>
 				<div class="ip-field">
-					<label for="bib-idioma"><?php esc_html_e( 'Idioma', 'impactopositivo' ); ?></label>
+					<label for="bib-idioma"><?php ip_te( 'Idioma' ); ?></label>
 					<select id="bib-idioma" name="idioma">
-						<option value=""><?php esc_html_e( 'Todos', 'impactopositivo' ); ?></option>
+						<option value=""><?php ip_te( 'Todos' ); ?></option>
 						<option value="es" <?php selected( $q_idioma, 'es' ); ?>>Español</option>
 						<option value="en" <?php selected( $q_idioma, 'en' ); ?>>English</option>
-						<option value="bilingue" <?php selected( $q_idioma, 'bilingue' ); ?>>Bilingüe</option>
+						<option value="bilingue" <?php selected( $q_idioma, 'bilingue' ); ?>><?php ip_te( 'Bilingüe' ); ?></option>
 					</select>
 				</div>
 				<div style="grid-column:1 / -1;display:flex;gap:10px;">
-					<button type="submit" class="ip-btn ip-btn--navy"><?php esc_html_e( 'Buscar recursos', 'impactopositivo' ); ?></button>
+					<button type="submit" class="ip-btn ip-btn--navy"><?php ip_te( 'Buscar recursos' ); ?></button>
 					<?php if ( $q_search || $q_linea || $q_formato || $q_idioma ) : ?>
-						<a href="<?php echo esc_url( $page_url ); ?>" class="ip-btn ip-btn--outline"><?php esc_html_e( 'Limpiar filtros', 'impactopositivo' ); ?></a>
+						<a href="<?php echo esc_url( $page_url ); ?>" class="ip-btn ip-btn--outline"><?php ip_te( 'Limpiar filtros' ); ?></a>
 					<?php endif; ?>
 				</div>
 			</form>
@@ -158,7 +158,7 @@ $books_query = new WP_Query( [
 				</div>
 			<?php else : ?>
 				<div class="ip-notice">
-					<?php esc_html_e( 'Aún no se han cargado materiales en la Biblioteca desde WordPress (Biblioteca y Libros → Añadir recurso). Cada recurso admite enlaces directos a PDF, EPUB y MOBI alojados en WordPress o en almacenamiento externo/CDN.', 'impactopositivo' ); ?>
+					<?php ip_te( 'Aún no se han cargado materiales en la Biblioteca desde WordPress (Biblioteca y Libros → Añadir recurso). Cada recurso admite enlaces directos a PDF, EPUB y MOBI alojados en WordPress o en almacenamiento externo/CDN.' ); ?>
 				</div>
 			<?php endif; ?>
 		</div>
@@ -167,10 +167,10 @@ $books_query = new WP_Query( [
 	<!-- Sección 2: Libros propios de la asociación -->
 	<section class="ip-section ip-section--white" id="libros-propios">
 		<div class="ip-container">
-			<span class="ip-kicker"><?php esc_html_e( 'Fondo editorial propio', 'impactopositivo' ); ?></span>
-			<h2 style="margin-bottom:10px;"><?php esc_html_e( 'Libros propios de la asociación', 'impactopositivo' ); ?></h2>
+			<span class="ip-kicker"><?php ip_te( 'Fondo editorial propio' ); ?></span>
+			<h2 style="margin-bottom:10px;"><?php ip_te( 'Libros propios de la asociación' ); ?></h2>
 			<p style="max-width:68ch;color:var(--ip-muted-text);margin-bottom:24px;">
-				<?php esc_html_e( 'Publicaciones elaboradas por la organización. Las opciones de compra en línea se activan individualmente al configurar las cuentas oficiales de pasarela local (Ecuador) e internacional.', 'impactopositivo' ); ?>
+				<?php ip_te( 'Publicaciones elaboradas por la organización. Las opciones de compra en línea se activan individualmente al configurar las cuentas oficiales de pasarela local (Ecuador) e internacional.' ); ?>
 			</p>
 
 			<?php if ( $books_query->have_posts() ) : ?>
@@ -203,16 +203,16 @@ $books_query = new WP_Query( [
 								<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;">
 									<?php if ( $p_loc ) : ?>
 										<a href="<?php echo esc_url( $p_loc ); ?>" target="_blank" rel="noopener noreferrer" class="ip-btn ip-btn--gold">
-											<?php esc_html_e( 'Comprar (Ecuador)', 'impactopositivo' ); ?>
+											<?php ip_te( 'Comprar (Ecuador)' ); ?>
 										</a>
 									<?php endif; ?>
 									<?php if ( $p_int ) : ?>
 										<a href="<?php echo esc_url( $p_int ); ?>" target="_blank" rel="noopener noreferrer" class="ip-btn ip-btn--navy">
-											<?php esc_html_e( 'Compra internacional', 'impactopositivo' ); ?>
+											<?php ip_te( 'Compra internacional' ); ?>
 										</a>
 									<?php endif; ?>
 									<?php if ( ! $p_loc && ! $p_int ) : ?>
-										<span style="font-size:13px;color:var(--ip-muted-text);"><?php esc_html_e( 'Pasarela de compra pendiente de activación institucional.', 'impactopositivo' ); ?></span>
+										<span style="font-size:13px;color:var(--ip-muted-text);"><?php ip_te( 'Pasarela de compra pendiente de activación institucional.' ); ?></span>
 									<?php endif; ?>
 								</div>
 							</div>
@@ -221,7 +221,7 @@ $books_query = new WP_Query( [
 				</div>
 			<?php else : ?>
 				<div class="ip-notice">
-					<?php esc_html_e( 'Los libros propios publicados con el tipo «Libro propio de la asociación» aparecerán en esta sección separada con su precio, moneda y enlaces de compra cuando la organización active sus pasarelas.', 'impactopositivo' ); ?>
+					<?php ip_te( 'Los libros propios publicados con el tipo «Libro propio de la asociación» aparecerán en esta sección separada con su precio, moneda y enlaces de compra cuando la organización active sus pasarelas.' ); ?>
 				</div>
 			<?php endif; ?>
 		</div>

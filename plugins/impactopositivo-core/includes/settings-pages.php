@@ -70,15 +70,50 @@ function ip_core_get_default_options() {
 	];
 }
 
+/**
+ * Lista blanca explícita de opciones textuales traducibles en Polylang.
+ * Nunca se traducen claves técnicas (orden de bloques, montos, URLs, correos o selectores).
+ */
+function ip_core_get_translatable_option_keys() {
+	return [
+		'org_name', 'org_city', 'legal_registry', 'footer_summary',
+		'hero_kicker', 'hero_title', 'hero_subtitle', 'hero_cta_primary', 'hero_cta_secondary',
+		'step_1_title', 'step_1_desc', 'step_2_title', 'step_2_desc', 'step_3_title', 'step_3_desc',
+		'nosotros_intro', 'mision_draft', 'vision_draft', 'valores_draft',
+		'donate_bank_info', 'donate_fee_note',
+	];
+}
+
 function ip_core_get_option( $key, $default = '' ) {
 	$defaults = ip_core_get_default_options();
 	$saved    = get_option( 'ip_site_options', [] );
 	$val      = isset( $saved[ $key ] ) && '' !== $saved[ $key ] ? $saved[ $key ] : ( $defaults[ $key ] ?? $default );
 
-	// Traducción automática vía Polylang Strings si está activo.
-	if ( function_exists( 'pll__' ) && is_string( $val ) && ! str_starts_with( $key, 'show_' ) && ! str_starts_with( $key, 'social_' ) && ! str_ends_with( $key, '_url' ) ) {
-		return pll__( $val );
+	if ( ! is_string( $val ) || '' === $val ) {
+		return $val;
 	}
+
+	// Solo pasar por Polylang las opciones textuales declaradas como traducibles.
+	if ( in_array( $key, ip_core_get_translatable_option_keys(), true ) ) {
+		$active_lang = function_exists( 'ip_core_current_lang' ) ? ip_core_current_lang() : 'es';
+
+		if ( function_exists( 'pll__' ) ) {
+			$translated = pll__( $val );
+			if ( is_string( $translated ) && '' !== $translated && $translated !== $val ) {
+				return $translated;
+			}
+		}
+
+		// Si estamos en inglés y el valor sigue siendo el borrador predeterminado sin traducción guardada en Polylang,
+		// servir el borrador base en inglés para evitar textos duros en español en /en/.
+		if ( 'en' === $active_lang && function_exists( 'ip_core_get_default_options_en' ) ) {
+			$defaults_en = ip_core_get_default_options_en();
+			if ( isset( $defaults_en[ $key ] ) && isset( $defaults[ $key ] ) && $val === $defaults[ $key ] ) {
+				return $defaults_en[ $key ];
+			}
+		}
+	}
+
 	return $val;
 }
 
@@ -89,17 +124,11 @@ function ip_core_register_polylang_strings() {
 	if ( ! function_exists( 'pll_register_string' ) ) {
 		return;
 	}
-	$translatable = [
-		'org_name', 'org_city', 'legal_registry', 'footer_summary',
-		'hero_kicker', 'hero_title', 'hero_subtitle', 'hero_cta_primary', 'hero_cta_secondary',
-		'step_1_title', 'step_1_desc', 'step_2_title', 'step_2_desc', 'step_3_title', 'step_3_desc',
-		'nosotros_intro', 'mision_draft', 'vision_draft', 'valores_draft',
-		'donate_bank_info', 'donate_fee_note',
-	];
-	$saved    = get_option( 'ip_site_options', [] );
-	$defaults = ip_core_get_default_options();
+	$translatable = ip_core_get_translatable_option_keys();
+	$saved        = get_option( 'ip_site_options', [] );
+	$defaults     = ip_core_get_default_options();
 	foreach ( $translatable as $key ) {
-		$val = $saved[ $key ] ?? ( $defaults[ $key ] ?? '' );
+		$val = ( isset( $saved[ $key ] ) && '' !== $saved[ $key ] ) ? $saved[ $key ] : ( $defaults[ $key ] ?? '' );
 		if ( '' !== $val ) {
 			pll_register_string( 'ip_' . $key, $val, 'Impacto Positivo', strlen( $val ) > 90 );
 		}

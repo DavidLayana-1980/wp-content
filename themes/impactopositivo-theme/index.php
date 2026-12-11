@@ -11,7 +11,7 @@ get_header();
 							<time class="ip-meta-line" datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time>
 							<h2 class="ip-card__title"><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h2>
 							<p class="ip-card__excerpt"><?php echo esc_html( wp_trim_words( get_the_excerpt(), 24 ) ); ?></p>
-							<a href="<?php the_permalink(); ?>" class="ip-link-inline"><?php esc_html_e( 'Leer más →', 'impactopositivo' ); ?></a>
+							<a href="<?php the_permalink(); ?>" class="ip-link-inline"><?php ip_te( 'Leer más →' ); ?></a>
 						</div>
 					</article>
 				<?php endwhile; ?>
@@ -19,9 +19,9 @@ get_header();
 			<?php the_posts_pagination(); ?>
 		<?php else : ?>
 			<div class="ip-notice">
-				<h1><?php esc_html_e( 'No se encontró contenido disponible', 'impactopositivo' ); ?></h1>
-				<p><?php esc_html_e( 'Vuelve al inicio o explora nuestros proyectos y líneas de acción.', 'impactopositivo' ); ?></p>
-				<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="ip-btn ip-btn--navy"><?php esc_html_e( 'Ir al inicio', 'impactopositivo' ); ?></a>
+				<h1><?php ip_te( 'No se encontró contenido disponible' ); ?></h1>
+				<p><?php ip_te( 'Vuelve al inicio o explora nuestros proyectos y líneas de acción.' ); ?></p>
+				<a href="<?php echo esc_url( ip_home_url() ); ?>" class="ip-btn ip-btn--navy"><?php ip_te( 'Ir al inicio' ); ?></a>
 			</div>
 		<?php endif; ?>
 	</div>

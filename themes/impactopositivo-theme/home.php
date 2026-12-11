@@ -6,14 +6,14 @@ get_header();
 		<div class="ip-container">
 			<?php
 			ip_render_breadcrumbs( [
-				[ 'label' => __( 'Inicio', 'impactopositivo' ), 'url' => home_url( '/' ) ],
-				[ 'label' => __( 'Noticias y Crónicas', 'impactopositivo' ) ],
+				[ 'label' => ip_t( 'Inicio' ), 'url' => ip_home_url() ],
+				[ 'label' => ip_t( 'Noticias y Crónicas' ) ],
 			] );
 			?>
-			<span class="ip-kicker ip-kicker--on-dark"><?php esc_html_e( 'Bitácora de territorio', 'impactopositivo' ); ?></span>
-			<h1><?php esc_html_e( 'Noticias, avances y crónicas', 'impactopositivo' ); ?></h1>
+			<span class="ip-kicker ip-kicker--on-dark"><?php ip_te( 'Bitácora de territorio' ); ?></span>
+			<h1><?php ip_te( 'Noticias, avances y crónicas' ); ?></h1>
 			<p class="ip-page-hero__lead">
-				<?php esc_html_e( 'Relatos de trabajo en territorio, aprendizajes comunitarios y actualizaciones de nuestros proyectos.', 'impactopositivo' ); ?>
+				<?php ip_te( 'Relatos de trabajo en territorio, aprendizajes comunitarios y actualizaciones de nuestros proyectos.' ); ?>
 			</p>
 		</div>
 	</section>
@@ -38,14 +38,14 @@ get_header();
 								</time>
 								<h2 class="ip-card__title"><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h2>
 								<p class="ip-card__excerpt"><?php echo esc_html( wp_trim_words( get_the_excerpt(), 24 ) ); ?></p>
-								<a href="<?php the_permalink(); ?>" class="ip-link-inline"><?php esc_html_e( 'Leer publicación completa →', 'impactopositivo' ); ?></a>
+								<a href="<?php the_permalink(); ?>" class="ip-link-inline"><?php ip_te( 'Leer publicación completa →' ); ?></a>
 							</div>
 						</article>
 					<?php endwhile; ?>
 				</div>
 				<?php the_posts_pagination(); ?>
 			<?php else : ?>
-				<div class="ip-notice"><?php esc_html_e( 'Aún no hay entradas publicadas en la bitácora.', 'impactopositivo' ); ?></div>
+				<div class="ip-notice"><?php ip_te( 'Aún no hay entradas publicadas en la bitácora.' ); ?></div>
 			<?php endif; ?>
 		</div>
 	</section>

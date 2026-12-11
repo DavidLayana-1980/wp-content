@@ -1,8 +1,9 @@
 <?php
 get_header();
-$term   = get_queried_object();
-$kicker = $term && isset( $term->term_id ) ? get_term_meta( $term->term_id, '_ip_linea_kicker', true ) : '';
-$paged  = max( 1, (int) get_query_var( 'paged' ) );
+$term         = get_queried_object();
+$kicker       = $term && isset( $term->term_id ) ? get_term_meta( $term->term_id, '_ip_linea_kicker', true ) : '';
+$paged        = max( 1, (int) get_query_var( 'paged' ) );
+$projects_url = ip_archive_url( 'proyecto', 'proyectos' );
 ?>
 
 <main id="contenido-principal">
@@ -10,13 +11,13 @@ $paged  = max( 1, (int) get_query_var( 'paged' ) );
 		<div class="ip-container">
 			<?php
 			ip_render_breadcrumbs( [
-				[ 'label' => __( 'Inicio', 'impactopositivo' ), 'url' => home_url( '/' ) ],
-				[ 'label' => __( 'Proyectos', 'impactopositivo' ), 'url' => get_post_type_archive_link( 'proyecto' ) ],
+				[ 'label' => ip_t( 'Inicio' ), 'url' => ip_home_url() ],
+				[ 'label' => ip_t( 'Proyectos' ), 'url' => $projects_url ],
 				[ 'label' => $term->name ?? '' ],
 			] );
 			?>
 			<span class="ip-kicker ip-kicker--on-dark">
-				<?php echo esc_html( $kicker ?: __( 'Línea de Acción', 'impactopositivo' ) ); ?>
+				<?php echo esc_html( $kicker ?: ip_t( 'Línea de Acción' ) ); ?>
 			</span>
 			<h1><?php echo esc_html( $term->name ?? '' ); ?></h1>
 			<?php if ( ! empty( $term->description ) ) : ?>
@@ -28,7 +29,7 @@ $paged  = max( 1, (int) get_query_var( 'paged' ) );
 				        data-dest-type="linea"
 				        data-dest-id="<?php echo (int) ( $term->term_id ?? 0 ); ?>"
 				        data-title="<?php echo esc_attr( $term->name ?? '' ); ?>">
-					<?php esc_html_e( 'Apoyar esta línea de acción', 'impactopositivo' ); ?>
+					<?php ip_te( 'Apoyar esta línea de acción' ); ?>
 				</button>
 			</div>
 		</div>
@@ -37,9 +38,9 @@ $paged  = max( 1, (int) get_query_var( 'paged' ) );
 	<section class="ip-section">
 		<div class="ip-container">
 			<div class="ip-section-head">
-				<h2 style="margin:0;"><?php esc_html_e( 'Proyectos vinculados a esta línea', 'impactopositivo' ); ?></h2>
-				<a href="<?php echo esc_url( add_query_arg( 'linea', $term->slug ?? '', get_post_type_archive_link( 'proyecto' ) ?: home_url( '/proyectos/' ) ) ); ?>" class="ip-link-inline">
-					<?php esc_html_e( 'Abrir en catálogo con filtros →', 'impactopositivo' ); ?>
+				<h2 style="margin:0;"><?php ip_te( 'Proyectos vinculados a esta línea' ); ?></h2>
+				<a href="<?php echo esc_url( add_query_arg( 'linea', $term->slug ?? '', $projects_url ) ); ?>" class="ip-link-inline">
+					<?php ip_te( 'Abrir en catálogo con filtros →' ); ?>
 				</a>
 			</div>
 
@@ -88,7 +89,7 @@ $paged  = max( 1, (int) get_query_var( 'paged' ) );
 										<span><?php echo (int) $pct; ?>%</span>
 									</div>
 								<?php endif; ?>
-								<a href="<?php the_permalink(); ?>" class="ip-btn ip-btn--outline ip-btn--full"><?php esc_html_e( 'Ver ficha completa', 'impactopositivo' ); ?></a>
+								<a href="<?php the_permalink(); ?>" class="ip-btn ip-btn--outline ip-btn--full"><?php ip_te( 'Ver ficha completa' ); ?></a>
 							</div>
 						</article>
 					<?php endwhile; ?>
@@ -98,7 +99,7 @@ $paged  = max( 1, (int) get_query_var( 'paged' ) );
 				wp_reset_postdata();
 			else : ?>
 				<div class="ip-notice">
-					<?php printf( esc_html__( 'Aún no hay proyectos públicos cargados en %s. Esta categoría es orientativa y se actualizará conforme la organización publique sus iniciativas.', 'impactopositivo' ), esc_html( $term->name ?? '' ) ); ?>
+					<?php echo esc_html( sprintf( ip_t( 'Aún no hay proyectos públicos cargados en %s. Esta categoría es orientativa y se actualizará conforme la organización publique sus iniciativas.' ), $term->name ?? '' ) ); ?>
 				</div>
 			<?php endif; ?>
 		</div>
@@ -106,7 +107,7 @@ $paged  = max( 1, (int) get_query_var( 'paged' ) );
 
 	<section class="ip-section ip-section--white">
 		<div class="ip-container">
-			<h2 style="margin-bottom:24px;"><?php esc_html_e( 'Publicaciones y recursos relacionados', 'impactopositivo' ); ?></h2>
+			<h2 style="margin-bottom:24px;"><?php ip_te( 'Publicaciones y recursos relacionados' ); ?></h2>
 			<?php
 			$posts_linea = new WP_Query( [
 				'post_type'      => 'post',
@@ -127,14 +128,14 @@ $paged  = max( 1, (int) get_query_var( 'paged' ) );
 								<time class="ip-meta-line" datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time>
 								<h3 class="ip-card__title"><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h3>
 								<p class="ip-card__excerpt"><?php echo esc_html( wp_trim_words( get_the_excerpt(), 20 ) ); ?></p>
-								<a href="<?php the_permalink(); ?>" class="ip-link-inline"><?php esc_html_e( 'Leer publicación →', 'impactopositivo' ); ?></a>
+								<a href="<?php the_permalink(); ?>" class="ip-link-inline"><?php ip_te( 'Leer publicación →' ); ?></a>
 							</div>
 						</article>
 					<?php endwhile; ?>
 				</div>
 				<?php wp_reset_postdata();
 			else : ?>
-				<p style="color:var(--ip-muted-text);"><?php esc_html_e( 'Aún no hay publicaciones etiquetadas en esta línea de acción.', 'impactopositivo' ); ?></p>
+				<p style="color:var(--ip-muted-text);"><?php ip_te( 'Aún no hay publicaciones etiquetadas en esta línea de acción.' ); ?></p>
 			<?php endif; ?>
 		</div>
 	</section>

@@ -5,8 +5,8 @@ $org_city     = ip_opt( 'org_city', 'Ecuador' );
 $contact_mail = ip_opt( 'contact_email', '' );
 $footer_desc  = ip_opt( 'footer_summary', '' );
 $logo_dark    = get_template_directory_uri() . '/assets/img/brand/logo-ip-dark.png';
-$projects_url = get_post_type_archive_link( 'proyecto' ) ?: home_url( '/proyectos/' );
-$spon_url     = get_post_type_archive_link( 'apadrinamiento' ) ?: home_url( '/apadrinamiento/' );
+$projects_url = ip_archive_url( 'proyecto', 'proyectos' );
+$spon_url     = ip_archive_url( 'apadrinamiento', 'apadrinamiento' );
 $transp_url   = ip_get_page_url( 'transparencia', 'page-transparencia.php' );
 $biblio_url   = ip_get_page_url( 'biblioteca', 'page-biblioteca.php' );
 $donar_url    = ip_get_page_url( 'donar', 'page-donar.php' );
@@ -41,7 +41,7 @@ if ( empty( $amounts ) ) {
 			<?php
 			$active_socials = array_filter( $socials, fn( $s ) => ! empty( $s['url'] ) );
 			if ( ! empty( $active_socials ) ) : ?>
-				<div class="ip-socials" aria-label="<?php esc_attr_e( 'Redes sociales oficiales', 'impactopositivo' ); ?>">
+				<div class="ip-socials" aria-label="<?php ip_ta( 'Redes sociales oficiales' ); ?>">
 					<?php foreach ( $active_socials as $s ) : ?>
 						<a href="<?php echo esc_url( $s['url'] ); ?>" target="_blank" rel="noopener noreferrer" aria-label="<?php echo esc_attr( $s['label'] ); ?>">
 							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="<?php echo esc_attr( $s['path'] ); ?>"/></svg>
@@ -52,7 +52,7 @@ if ( empty( $amounts ) ) {
 		</div>
 
 		<div>
-			<h2 class="ip-footer__heading"><?php esc_html_e( 'Ocho Líneas de Acción', 'impactopositivo' ); ?></h2>
+			<h2 class="ip-footer__heading"><?php ip_te( 'Ocho Líneas de Acción' ); ?></h2>
 			<ul class="ip-footer__list ip-footer__list--2col">
 				<?php foreach ( $lineas as $linea ) :
 					$term_url = $linea->term_id ? get_term_link( $linea ) : $projects_url;
@@ -63,31 +63,31 @@ if ( empty( $amounts ) ) {
 		</div>
 
 		<div>
-			<h2 class="ip-footer__heading"><?php esc_html_e( 'Participa', 'impactopositivo' ); ?></h2>
+			<h2 class="ip-footer__heading"><?php ip_te( 'Participa' ); ?></h2>
 			<?php if ( has_nav_menu( 'footer' ) ) : ?>
 				<?php wp_nav_menu( [ 'theme_location' => 'footer', 'container' => false, 'menu_class' => 'ip-footer__list', 'depth' => 1 ] ); ?>
 			<?php else : ?>
 				<ul class="ip-footer__list">
-					<li><a href="<?php echo esc_url( $projects_url ); ?>"><?php esc_html_e( 'Catálogo de proyectos', 'impactopositivo' ); ?></a></li>
-					<li><a href="<?php echo esc_url( $spon_url ); ?>"><?php esc_html_e( 'Apadrinamiento NNA', 'impactopositivo' ); ?></a></li>
-					<li><a href="<?php echo esc_url( $biblio_url ); ?>"><?php esc_html_e( 'Biblioteca y libros', 'impactopositivo' ); ?></a></li>
-					<li><a href="<?php echo esc_url( $transp_url ); ?>"><?php esc_html_e( 'Transparencia', 'impactopositivo' ); ?></a></li>
-					<li><a href="<?php echo esc_url( $donar_url ); ?>"><?php esc_html_e( 'Cómo apoyar / Donar', 'impactopositivo' ); ?></a></li>
+					<li><a href="<?php echo esc_url( $projects_url ); ?>"><?php ip_te( 'Catálogo de proyectos' ); ?></a></li>
+					<li><a href="<?php echo esc_url( $spon_url ); ?>"><?php ip_te( 'Apadrinamiento NNA' ); ?></a></li>
+					<li><a href="<?php echo esc_url( $biblio_url ); ?>"><?php ip_te( 'Biblioteca y libros' ); ?></a></li>
+					<li><a href="<?php echo esc_url( $transp_url ); ?>"><?php ip_te( 'Transparencia' ); ?></a></li>
+					<li><a href="<?php echo esc_url( $donar_url ); ?>"><?php ip_te( 'Cómo apoyar / Donar' ); ?></a></li>
 				</ul>
 			<?php endif; ?>
 		</div>
 
 		<div>
-			<h2 class="ip-footer__heading"><?php esc_html_e( 'Contacto y Legal', 'impactopositivo' ); ?></h2>
+			<h2 class="ip-footer__heading"><?php ip_te( 'Contacto y Legal' ); ?></h2>
 			<ul class="ip-footer__list">
 				<li><?php echo esc_html( $org_city ); ?></li>
 				<?php if ( $contact_mail ) : ?>
 					<li><a href="mailto:<?php echo esc_attr( $contact_mail ); ?>"><?php echo esc_html( $contact_mail ); ?></a></li>
 				<?php else : ?>
-					<li><?php esc_html_e( 'Correo institucional configurable en WordPress', 'impactopositivo' ); ?></li>
+					<li><?php ip_te( 'Correo institucional configurable en WordPress' ); ?></li>
 				<?php endif; ?>
-				<li><a href="<?php echo esc_url( $contacto_url ); ?>"><?php esc_html_e( 'Formulario de contacto y alianzas', 'impactopositivo' ); ?></a></li>
-				<li><a href="<?php echo esc_url( $priv_url ); ?>"><?php esc_html_e( 'Privacidad, LOPDP y Salvaguarda NNA', 'impactopositivo' ); ?></a></li>
+				<li><a href="<?php echo esc_url( $contacto_url ); ?>"><?php ip_te( 'Formulario de contacto y alianzas' ); ?></a></li>
+				<li><a href="<?php echo esc_url( $priv_url ); ?>"><?php ip_te( 'Privacidad, LOPDP y Salvaguarda NNA' ); ?></a></li>
 			</ul>
 		</div>
 	</div>
@@ -108,33 +108,33 @@ if ( empty( $amounts ) ) {
 		<div class="ip-stripe" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
 		<form id="ip-donation-form" class="ip-modal__body" novalidate>
 			<input type="hidden" id="ip-dest-id" name="destination_id" value="0">
-			<input type="hidden" id="ip-dest-label" name="destination_label" value="Donación general">
+			<input type="hidden" id="ip-dest-label" name="destination_label" value="<?php ip_ta( 'Donación general' ); ?>">
 			<input type="hidden" id="ip-freq-val" name="frequency" value="once">
 			<div class="ip-sr-only" aria-hidden="true">
-				<label for="ip-website-hp">No completar</label>
+				<label for="ip-website-hp"><?php ip_te( 'No completar' ); ?></label>
 				<input type="text" id="ip-website-hp" name="website_hp" tabindex="-1" autocomplete="off">
 			</div>
 
 			<div class="ip-modal__header">
 				<div>
-					<span class="ip-kicker"><?php esc_html_e( 'Apoya a Asociación Impacto Positivo', 'impactopositivo' ); ?></span>
-					<h2 id="ip-modal-title" style="font-size:22px;margin:0;"><?php esc_html_e( 'Donación general', 'impactopositivo' ); ?></h2>
+					<span class="ip-kicker"><?php ip_te( 'Apoya a Asociación Impacto Positivo' ); ?></span>
+					<h2 id="ip-modal-title" style="font-size:22px;margin:0;"><?php ip_te( 'Donación general' ); ?></h2>
 				</div>
-				<button type="button" id="ip-donate-close" class="ip-modal__close" aria-label="<?php esc_attr_e( 'Cerrar ventana de donación', 'impactopositivo' ); ?>">×</button>
+				<button type="button" id="ip-donate-close" class="ip-modal__close" aria-label="<?php ip_ta( 'Cerrar ventana de donación' ); ?>">×</button>
 			</div>
 
 			<div class="ip-field" style="margin-bottom:14px;">
-				<label for="ip-dest-type"><?php esc_html_e( 'Destino de tu aporte', 'impactopositivo' ); ?></label>
+				<label for="ip-dest-type"><?php ip_te( 'Destino de tu aporte' ); ?></label>
 				<select id="ip-dest-type" name="destination_type">
-					<option value="general"><?php esc_html_e( 'Donación general a la organización', 'impactopositivo' ); ?></option>
-					<option value="linea"><?php esc_html_e( 'Donación a una línea de acción', 'impactopositivo' ); ?></option>
-					<option value="proyecto"><?php esc_html_e( 'Donación a un proyecto o campaña', 'impactopositivo' ); ?></option>
-					<option value="apadrinamiento"><?php esc_html_e( 'Programa de apadrinamiento NNA', 'impactopositivo' ); ?></option>
+					<option value="general"><?php ip_te( 'Donación general a la organización' ); ?></option>
+					<option value="linea"><?php ip_te( 'Donación a una línea de acción' ); ?></option>
+					<option value="proyecto"><?php ip_te( 'Donación a un proyecto o campaña' ); ?></option>
+					<option value="apadrinamiento"><?php ip_te( 'Programa de apadrinamiento NNA' ); ?></option>
 				</select>
 			</div>
 
 			<fieldset style="border:0;padding:0;margin:0 0 14px;">
-				<legend style="font-size:13px;font-weight:600;margin-bottom:8px;"><?php esc_html_e( 'Selecciona o ingresa un monto (USD)', 'impactopositivo' ); ?></legend>
+				<legend style="font-size:13px;font-weight:600;margin-bottom:8px;"><?php ip_te( 'Selecciona o ingresa un monto (USD)' ); ?></legend>
 				<div class="ip-amount-grid">
 					<?php foreach ( array_slice( $amounts, 0, 3 ) as $amt ) : ?>
 						<button type="button" class="ip-btn <?php echo 30 === $amt ? 'ip-btn--gold' : 'ip-btn--outline'; ?> ip-amt-btn ip-tabular" data-amount="<?php echo (int) $amt; ?>" aria-pressed="<?php echo 30 === $amt ? 'true' : 'false'; ?>">
@@ -142,38 +142,38 @@ if ( empty( $amounts ) ) {
 						</button>
 					<?php endforeach; ?>
 					<div>
-						<label for="ip-custom-amount" class="ip-sr-only"><?php esc_html_e( 'Otro monto en USD', 'impactopositivo' ); ?></label>
-						<input type="number" id="ip-custom-amount" min="1" step="1" placeholder="<?php esc_attr_e( 'Otro', 'impactopositivo' ); ?>" style="width:100%;min-height:44px;padding:8px;border:1.5px solid var(--ip-navy);border-radius:4px;text-align:center;font-weight:600;">
+						<label for="ip-custom-amount" class="ip-sr-only"><?php ip_te( 'Otro monto en USD' ); ?></label>
+						<input type="number" id="ip-custom-amount" min="1" step="1" placeholder="<?php ip_ta( 'Otro' ); ?>" style="width:100%;min-height:44px;padding:8px;border:1.5px solid var(--ip-navy);border-radius:4px;text-align:center;font-weight:600;">
 					</div>
 				</div>
 			</fieldset>
 
 			<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
-				<button type="button" class="ip-btn ip-btn--navy ip-freq-btn" data-freq="once" aria-pressed="true"><?php esc_html_e( 'Aporte único', 'impactopositivo' ); ?></button>
-				<button type="button" class="ip-btn ip-btn--outline ip-freq-btn" data-freq="monthly" aria-pressed="false"><?php esc_html_e( 'Aporte mensual', 'impactopositivo' ); ?></button>
+				<button type="button" class="ip-btn ip-btn--navy ip-freq-btn" data-freq="once" aria-pressed="true"><?php ip_te( 'Aporte único' ); ?></button>
+				<button type="button" class="ip-btn ip-btn--outline ip-freq-btn" data-freq="monthly" aria-pressed="false"><?php ip_te( 'Aporte mensual' ); ?></button>
 			</div>
 
 			<div style="display:grid;gap:12px;margin-bottom:14px;">
 				<div class="ip-field">
-					<label for="ip-donor-name"><?php esc_html_e( 'Nombre completo', 'impactopositivo' ); ?></label>
+					<label for="ip-donor-name"><?php ip_te( 'Nombre completo' ); ?></label>
 					<input type="text" id="ip-donor-name" name="donor_name" required autocomplete="name">
 				</div>
 				<div class="ip-field">
-					<label for="ip-donor-email"><?php esc_html_e( 'Correo electrónico (para confirmación y seguimiento)', 'impactopositivo' ); ?></label>
+					<label for="ip-donor-email"><?php ip_te( 'Correo electrónico (para confirmación y seguimiento)' ); ?></label>
 					<input type="email" id="ip-donor-email" name="donor_email" required autocomplete="email">
 				</div>
 				<div class="ip-field">
-					<label for="ip-payment-method"><?php esc_html_e( 'Medio de aporte', 'impactopositivo' ); ?></label>
+					<label for="ip-payment-method"><?php ip_te( 'Medio de aporte' ); ?></label>
 					<select id="ip-payment-method" name="payment_method">
-						<option value="transferencia"><?php esc_html_e( 'Transferencia bancaria (Ecuador)', 'impactopositivo' ); ?></option>
-						<option value="pasarela_local"><?php esc_html_e( 'Pasarela local Ecuador (configurable por la ONG)', 'impactopositivo' ); ?></option>
-						<option value="pasarela_internacional"><?php esc_html_e( 'Pasarela internacional (donantes del exterior)', 'impactopositivo' ); ?></option>
+						<option value="transferencia"><?php ip_te( 'Transferencia bancaria (Ecuador)' ); ?></option>
+						<option value="pasarela_local"><?php ip_te( 'Pasarela local Ecuador (configurable por la ONG)' ); ?></option>
+						<option value="pasarela_internacional"><?php ip_te( 'Pasarela internacional (donantes del exterior)' ); ?></option>
 					</select>
 				</div>
 			</div>
 
 			<div class="ip-notice" style="margin-bottom:14px;font-size:13px;">
-				<strong><?php esc_html_e( 'Información sobre transferencias y costos:', 'impactopositivo' ); ?></strong><br>
+				<strong><?php ip_te( 'Información sobre transferencias y costos:' ); ?></strong><br>
 				<?php echo esc_html( ip_opt( 'donate_bank_info', '' ) ); ?><br>
 				<span style="color:var(--ip-muted-text);"><?php echo esc_html( ip_opt( 'donate_fee_note', '' ) ); ?></span>
 			</div>
@@ -181,7 +181,7 @@ if ( empty( $amounts ) ) {
 			<div id="ip-donation-feedback" class="ip-feedback" role="status" aria-live="polite"></div>
 
 			<button type="submit" id="ip-submit-donation" class="ip-btn ip-btn--gold ip-btn--full">
-				<?php esc_html_e( 'Registrar y continuar con mi aporte', 'impactopositivo' ); ?>
+				<?php ip_te( 'Registrar y continuar con mi aporte' ); ?>
 			</button>
 		</form>
 	</div>

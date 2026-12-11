@@ -9,8 +9,8 @@ get_header();
 		<div class="ip-container" style="max-width:780px;">
 			<?php
 			ip_render_breadcrumbs( [
-				[ 'label' => __( 'Inicio', 'impactopositivo' ), 'url' => home_url( '/' ) ],
-				[ 'label' => __( 'Noticias', 'impactopositivo' ), 'url' => get_option( 'page_for_posts' ) ? get_permalink( get_option( 'page_for_posts' ) ) : home_url( '/blog/' ) ],
+				[ 'label' => ip_t( 'Inicio' ), 'url' => ip_home_url() ],
+				[ 'label' => ip_t( 'Noticias' ), 'url' => ip_blog_url() ],
 				[ 'label' => get_the_title() ],
 			] );
 			?>
@@ -45,11 +45,11 @@ get_header();
 
 			<div class="ip-section--dark" style="margin-top:44px;padding:28px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
 				<div>
-					<span class="ip-kicker ip-kicker--on-dark"><?php esc_html_e( 'Impulsa este trabajo', 'impactopositivo' ); ?></span>
-					<h2 style="font-size:22px;margin:0;"><?php esc_html_e( '¿Deseas respaldar nuestros proyectos en territorio?', 'impactopositivo' ); ?></h2>
+					<span class="ip-kicker ip-kicker--on-dark"><?php ip_te( 'Impulsa este trabajo' ); ?></span>
+					<h2 style="font-size:22px;margin:0;"><?php ip_te( '¿Deseas respaldar nuestros proyectos en territorio?' ); ?></h2>
 				</div>
 				<a href="<?php echo esc_url( ip_get_page_url( 'donar', 'page-donar.php' ) ); ?>" class="ip-btn ip-btn--gold">
-					<?php esc_html_e( 'Cómo apoyar', 'impactopositivo' ); ?>
+					<?php ip_te( 'Cómo apoyar' ); ?>
 				</a>
 			</div>
 		</div>

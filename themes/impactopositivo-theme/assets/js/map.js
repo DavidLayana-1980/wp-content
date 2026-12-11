@@ -69,9 +69,10 @@
       }
 
       if (p.url) {
+        const fallbackLabel = (typeof IP_CONFIG !== 'undefined' && IP_CONFIG.strings && IP_CONFIG.strings.mapProjectLink) || 'Ver ficha del proyecto';
         const link = document.createElement('a');
         link.href = p.url;
-        link.textContent = p.linkLabel || 'Ver ficha del proyecto';
+        link.textContent = p.linkLabel || fallbackLabel;
         link.style.display = 'inline-block';
         link.style.marginTop = '6px';
         link.style.fontSize = '12.5px';

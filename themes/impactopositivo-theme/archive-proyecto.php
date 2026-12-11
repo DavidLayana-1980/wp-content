@@ -41,7 +41,7 @@ if ( ! empty( $meta_query ) ) {
 
 $projects_query = new WP_Query( $args );
 $lineas         = ip_get_action_lines();
-$archive_url    = get_post_type_archive_link( 'proyecto' ) ?: home_url( '/proyectos/' );
+$archive_url    = ip_archive_url( 'proyecto', 'proyectos' );
 ?>
 
 <main id="contenido-principal">
@@ -49,25 +49,25 @@ $archive_url    = get_post_type_archive_link( 'proyecto' ) ?: home_url( '/proyec
 		<div class="ip-container">
 			<?php
 			ip_render_breadcrumbs( [
-				[ 'label' => __( 'Inicio', 'impactopositivo' ), 'url' => home_url( '/' ) ],
-				[ 'label' => __( 'Proyectos', 'impactopositivo' ) ],
+				[ 'label' => ip_t( 'Inicio' ), 'url' => ip_home_url() ],
+				[ 'label' => ip_t( 'Proyectos' ) ],
 			] );
 			?>
-			<span class="ip-kicker ip-kicker--on-dark"><?php esc_html_e( 'Portafolio de territorio', 'impactopositivo' ); ?></span>
-			<h1><?php esc_html_e( 'Catálogo de proyectos', 'impactopositivo' ); ?></h1>
+			<span class="ip-kicker ip-kicker--on-dark"><?php ip_te( 'Portafolio de territorio' ); ?></span>
+			<h1><?php ip_te( 'Catálogo de proyectos' ); ?></h1>
 			<p class="ip-page-hero__lead">
-				<?php esc_html_e( 'Filtra las iniciativas por cualquiera de las ocho líneas de acción, estado de ejecución o modalidad de financiamiento.', 'impactopositivo' ); ?>
+				<?php ip_te( 'Filtra las iniciativas por cualquiera de las ocho líneas de acción, estado de ejecución o modalidad de financiamiento.' ); ?>
 			</p>
 		</div>
 	</section>
 
 	<section class="ip-section">
 		<div class="ip-container">
-			<form method="get" action="<?php echo esc_url( $archive_url ); ?>" class="ip-filter-form" aria-label="<?php esc_attr_e( 'Filtrar proyectos', 'impactopositivo' ); ?>">
+			<form method="get" action="<?php echo esc_url( $archive_url ); ?>" class="ip-filter-form" aria-label="<?php ip_ta( 'Filtrar proyectos' ); ?>">
 				<div class="ip-field">
-					<label for="f-linea"><?php esc_html_e( 'Línea de acción', 'impactopositivo' ); ?></label>
+					<label for="f-linea"><?php ip_te( 'Línea de acción' ); ?></label>
 					<select id="f-linea" name="linea">
-						<option value=""><?php esc_html_e( 'Todas las líneas (8)', 'impactopositivo' ); ?></option>
+						<option value=""><?php ip_te( 'Todas las líneas (8)' ); ?></option>
 						<?php foreach ( $lineas as $l ) : ?>
 							<option value="<?php echo esc_attr( $l->slug ); ?>" <?php selected( $selected_linea, $l->slug ); ?>>
 								<?php echo esc_html( $l->name ); ?>
@@ -77,31 +77,31 @@ $archive_url    = get_post_type_archive_link( 'proyecto' ) ?: home_url( '/proyec
 				</div>
 
 				<div class="ip-field">
-					<label for="f-estado"><?php esc_html_e( 'Estado', 'impactopositivo' ); ?></label>
+					<label for="f-estado"><?php ip_te( 'Estado' ); ?></label>
 					<select id="f-estado" name="estado">
-						<option value=""><?php esc_html_e( 'Todos los estados', 'impactopositivo' ); ?></option>
-						<option value="planificacion" <?php selected( $selected_est, 'planificacion' ); ?>><?php esc_html_e( 'En planificación', 'impactopositivo' ); ?></option>
-						<option value="recaudacion" <?php selected( $selected_est, 'recaudacion' ); ?>><?php esc_html_e( 'En recaudación', 'impactopositivo' ); ?></option>
-						<option value="ejecucion" <?php selected( $selected_est, 'ejecucion' ); ?>><?php esc_html_e( 'En ejecución', 'impactopositivo' ); ?></option>
-						<option value="ejecutado" <?php selected( $selected_est, 'ejecutado' ); ?>><?php esc_html_e( 'Ejecutado', 'impactopositivo' ); ?></option>
+						<option value=""><?php ip_te( 'Todos los estados' ); ?></option>
+						<option value="planificacion" <?php selected( $selected_est, 'planificacion' ); ?>><?php ip_te( 'En planificación' ); ?></option>
+						<option value="recaudacion" <?php selected( $selected_est, 'recaudacion' ); ?>><?php ip_te( 'En recaudación' ); ?></option>
+						<option value="ejecucion" <?php selected( $selected_est, 'ejecucion' ); ?>><?php ip_te( 'En ejecución' ); ?></option>
+						<option value="ejecutado" <?php selected( $selected_est, 'ejecutado' ); ?>><?php ip_te( 'Ejecutado' ); ?></option>
 					</select>
 				</div>
 
 				<div class="ip-field">
-					<label for="f-modalidad"><?php esc_html_e( 'Modalidad', 'impactopositivo' ); ?></label>
+					<label for="f-modalidad"><?php ip_te( 'Modalidad' ); ?></label>
 					<select id="f-modalidad" name="modalidad">
-						<option value=""><?php esc_html_e( 'Todas las modalidades', 'impactopositivo' ); ?></option>
-						<option value="crowdfunding" <?php selected( $selected_mod, 'crowdfunding' ); ?>><?php esc_html_e( 'Recaudación comunitaria', 'impactopositivo' ); ?></option>
-						<option value="institucional" <?php selected( $selected_mod, 'institucional' ); ?>><?php esc_html_e( 'Fondos propios', 'impactopositivo' ); ?></option>
-						<option value="cooperacion" <?php selected( $selected_mod, 'cooperacion' ); ?>><?php esc_html_e( 'Cooperación externa', 'impactopositivo' ); ?></option>
-						<option value="mixto" <?php selected( $selected_mod, 'mixto' ); ?>><?php esc_html_e( 'Financiamiento mixto', 'impactopositivo' ); ?></option>
+						<option value=""><?php ip_te( 'Todas las modalidades' ); ?></option>
+						<option value="crowdfunding" <?php selected( $selected_mod, 'crowdfunding' ); ?>><?php ip_te( 'Recaudación comunitaria' ); ?></option>
+						<option value="institucional" <?php selected( $selected_mod, 'institucional' ); ?>><?php ip_te( 'Fondos propios' ); ?></option>
+						<option value="cooperacion" <?php selected( $selected_mod, 'cooperacion' ); ?>><?php ip_te( 'Cooperación externa' ); ?></option>
+						<option value="mixto" <?php selected( $selected_mod, 'mixto' ); ?>><?php ip_te( 'Financiamiento mixto' ); ?></option>
 					</select>
 				</div>
 
 				<div style="display:flex;gap:8px;">
-					<button type="submit" class="ip-btn ip-btn--navy" style="flex:1;"><?php esc_html_e( 'Filtrar', 'impactopositivo' ); ?></button>
+					<button type="submit" class="ip-btn ip-btn--navy" style="flex:1;"><?php ip_te( 'Filtrar' ); ?></button>
 					<?php if ( $selected_linea || $selected_est || $selected_mod ) : ?>
-						<a href="<?php echo esc_url( $archive_url ); ?>" class="ip-btn ip-btn--outline"><?php esc_html_e( 'Limpiar', 'impactopositivo' ); ?></a>
+						<a href="<?php echo esc_url( $archive_url ); ?>" class="ip-btn ip-btn--outline"><?php ip_te( 'Limpiar' ); ?></a>
 					<?php endif; ?>
 				</div>
 			</form>
@@ -138,7 +138,7 @@ $archive_url    = get_post_type_archive_link( 'proyecto' ) ?: home_url( '/proyec
 								<p class="ip-card__excerpt"><?php echo esc_html( wp_trim_words( get_the_excerpt(), 22 ) ); ?></p>
 
 								<?php if ( 'crowdfunding' === $tipo && $meta > 0 ) : ?>
-									<div class="ip-progress" role="progressbar" aria-valuenow="<?php echo (int) $pct; ?>" aria-valuemin="0" aria-valuemax="100" aria-label="<?php esc_attr_e( 'Avance de recaudación', 'impactopositivo' ); ?>">
+									<div class="ip-progress" role="progressbar" aria-valuenow="<?php echo (int) $pct; ?>" aria-valuemin="0" aria-valuemax="100" aria-label="<?php ip_ta( 'Avance de recaudación' ); ?>">
 										<div class="ip-progress__fill" style="width:<?php echo (int) $pct; ?>%;"></div>
 									</div>
 									<div class="ip-progress__stats ip-tabular">
@@ -150,11 +150,11 @@ $archive_url    = get_post_type_archive_link( 'proyecto' ) ?: home_url( '/proyec
 									        data-dest-type="proyecto"
 									        data-dest-id="<?php echo (int) $pid; ?>"
 									        data-title="<?php the_title_attribute(); ?>">
-										<?php esc_html_e( 'Apoyar este proyecto', 'impactopositivo' ); ?>
+										<?php ip_te( 'Apoyar este proyecto' ); ?>
 									</button>
 								<?php else : ?>
 									<a href="<?php the_permalink(); ?>" class="ip-btn ip-btn--outline ip-btn--full">
-										<?php esc_html_e( 'Ver ficha completa', 'impactopositivo' ); ?>
+										<?php ip_te( 'Ver ficha completa' ); ?>
 									</a>
 								<?php endif; ?>
 							</div>
@@ -163,7 +163,7 @@ $archive_url    = get_post_type_archive_link( 'proyecto' ) ?: home_url( '/proyec
 				</div>
 
 				<?php
-				echo '<nav class="navigation pagination" aria-label="' . esc_attr__( 'Paginación de proyectos', 'impactopositivo' ) . '"><div class="nav-links">';
+				echo '<nav class="navigation pagination" aria-label="' . esc_attr( ip_t( 'Paginación de proyectos' ) ) . '"><div class="nav-links">';
 				echo wp_kses_post( paginate_links( [
 					'total'   => $projects_query->max_num_pages,
 					'current' => $paged,
@@ -173,7 +173,7 @@ $archive_url    = get_post_type_archive_link( 'proyecto' ) ?: home_url( '/proyec
 				?>
 			<?php elseif ( ! $selected_linea && ! $selected_est && ! $selected_mod ) : ?>
 				<div class="ip-notice" style="margin-bottom:24px;">
-					<?php esc_html_e( 'A continuación se muestran proyectos de demostración. En cuanto el equipo publique proyectos reales en WordPress (Proyectos → Añadir nuevo), reemplazarán automáticamente esta muestra.', 'impactopositivo' ); ?>
+					<?php ip_te( 'A continuación se muestran proyectos de demostración. En cuanto el equipo publique proyectos reales en WordPress (Proyectos → Añadir nuevo), reemplazarán automáticamente esta muestra.' ); ?>
 				</div>
 				<div class="ip-cards-grid">
 					<?php foreach ( ip_get_demo_projects() as $d ) :
@@ -197,7 +197,7 @@ $archive_url    = get_post_type_archive_link( 'proyecto' ) ?: home_url( '/proyec
 										<span><?php echo (int) $pct; ?>%</span>
 									</div>
 									<button type="button" class="ip-btn ip-btn--gold ip-btn--full" data-ip-donate="1" data-dest-type="proyecto" data-dest-id="0" data-title="<?php echo esc_attr( $d['titulo'] ); ?>">
-										<?php esc_html_e( 'Apoyar este proyecto', 'impactopositivo' ); ?>
+										<?php ip_te( 'Apoyar este proyecto' ); ?>
 									</button>
 								<?php endif; ?>
 							</div>
@@ -206,8 +206,8 @@ $archive_url    = get_post_type_archive_link( 'proyecto' ) ?: home_url( '/proyec
 				</div>
 			<?php else : ?>
 				<div class="ip-notice">
-					<p style="margin-bottom:12px;"><?php esc_html_e( 'No hay proyectos publicados con la combinación de filtros seleccionada.', 'impactopositivo' ); ?></p>
-					<a href="<?php echo esc_url( $archive_url ); ?>" class="ip-btn ip-btn--outline"><?php esc_html_e( 'Mostrar todos los proyectos', 'impactopositivo' ); ?></a>
+					<p style="margin-bottom:12px;"><?php ip_te( 'No hay proyectos publicados con la combinación de filtros seleccionada.' ); ?></p>
+					<a href="<?php echo esc_url( $archive_url ); ?>" class="ip-btn ip-btn--outline"><?php ip_te( 'Mostrar todos los proyectos' ); ?></a>
 				</div>
 			<?php endif; ?>
 		</div>

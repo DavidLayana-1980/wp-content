@@ -10,9 +10,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 function ip_core_handle_donation_ajax() {
 	check_ajax_referer( 'ip_donation_nonce', 'nonce' );
 
+	$lang = sanitize_key( wp_unslash( $_POST['lang'] ?? 'es' ) );
+	$lang = ( 'en' === $lang ) ? 'en' : 'es';
+
 	// Honeypot anti-bots.
 	if ( ! empty( $_POST['website_hp'] ) ) {
-		wp_send_json_error( __( 'Solicitud rechazada.', 'impactopositivo' ), 400 );
+		wp_send_json_error( ip_core_translate( 'Solicitud rechazada.', $lang ), 400 );
 	}
 
 	$allowed_dest   = [ 'general', 'linea', 'proyecto', 'campana', 'apadrinamiento' ];
@@ -28,7 +31,6 @@ function ip_core_handle_donation_ajax() {
 	$country     = sanitize_text_field( wp_unslash( $_POST['donor_country'] ?? '' ) );
 	$amount      = floatval( wp_unslash( $_POST['amount_usd'] ?? 0 ) );
 	$method      = sanitize_key( wp_unslash( $_POST['payment_method'] ?? 'transferencia' ) );
-	$lang        = sanitize_key( wp_unslash( $_POST['lang'] ?? 'es' ) );
 
 	if ( ! in_array( $dest_type, $allowed_dest, true ) ) {
 		$dest_type = 'general';
@@ -41,11 +43,11 @@ function ip_core_handle_donation_ajax() {
 	}
 
 	if ( strlen( $donor_name ) < 2 || ! is_email( $donor_email ) ) {
-		wp_send_json_error( __( 'Por favor ingresa tu nombre completo y un correo electrónico válido.', 'impactopositivo' ), 400 );
+		wp_send_json_error( ip_core_translate( 'Por favor ingresa tu nombre completo y un correo electrónico válido.', $lang ), 400 );
 	}
 
 	if ( $amount < 1 || $amount > 100000 ) {
-		wp_send_json_error( __( 'Ingresa un monto válido entre $1 y $100,000 USD.', 'impactopositivo' ), 400 );
+		wp_send_json_error( ip_core_translate( 'Ingresa un monto válido entre $1 y $100,000 USD.', $lang ), 400 );
 	}
 
 	global $wpdb;
@@ -72,7 +74,7 @@ function ip_core_handle_donation_ajax() {
 	);
 
 	if ( false === $inserted ) {
-		wp_send_json_error( __( 'No pudimos registrar tu solicitud en este momento. Intenta nuevamente más tarde.', 'impactopositivo' ), 500 );
+		wp_send_json_error( ip_core_translate( 'No pudimos registrar tu solicitud en este momento. Intenta nuevamente más tarde.', $lang ), 500 );
 	}
 
 	$redirect_url = '';
@@ -83,8 +85,8 @@ function ip_core_handle_donation_ajax() {
 	}
 
 	$message = '' !== $redirect_url
-		? __( 'Tu intención de aporte quedó registrada. Ahora puedes continuar en la pasarela segura configurada.', 'impactopositivo' )
-		: __( 'Tu intención de aporte quedó registrada correctamente. Sigue las instrucciones de transferencia bancaria o aguarda la confirmación de nuestro equipo cuando la pasarela en línea sea activada.', 'impactopositivo' );
+		? ip_core_translate( 'Tu intención de aporte quedó registrada. Ahora puedes continuar en la pasarela segura configurada.', $lang )
+		: ip_core_translate( 'Tu intención de aporte quedó registrada correctamente. Sigue las instrucciones de transferencia bancaria o aguarda la confirmación de nuestro equipo cuando la pasarela en línea sea activada.', $lang );
 
 	wp_send_json_success( [
 		'reference_id' => (int) $wpdb->insert_id,
@@ -101,8 +103,11 @@ add_action( 'wp_ajax_nopriv_ip_submit_donation', 'ip_core_handle_donation_ajax' 
 function ip_core_handle_contact_ajax() {
 	check_ajax_referer( 'ip_contact_nonce', 'nonce' );
 
+	$lang = sanitize_key( wp_unslash( $_POST['lang'] ?? 'es' ) );
+	$lang = ( 'en' === $lang ) ? 'en' : 'es';
+
 	if ( ! empty( $_POST['website_hp'] ) ) {
-		wp_send_json_error( __( 'Solicitud rechazada.', 'impactopositivo' ), 400 );
+		wp_send_json_error( ip_core_translate( 'Solicitud rechazada.', $lang ), 400 );
 	}
 
 	$inquiry = sanitize_key( wp_unslash( $_POST['inquiry_type'] ?? 'general' ) );
@@ -110,10 +115,9 @@ function ip_core_handle_contact_ajax() {
 	$email   = sanitize_email( wp_unslash( $_POST['sender_email'] ?? '' ) );
 	$org     = sanitize_text_field( wp_unslash( $_POST['organization'] ?? '' ) );
 	$msg     = sanitize_textarea_field( wp_unslash( $_POST['message'] ?? '' ) );
-	$lang    = sanitize_key( wp_unslash( $_POST['lang'] ?? 'es' ) );
 
 	if ( strlen( $name ) < 2 || ! is_email( $email ) || strlen( $msg ) < 10 ) {
-		wp_send_json_error( __( 'Completa tu nombre, un correo válido y un mensaje de al menos 10 caracteres.', 'impactopositivo' ), 400 );
+		wp_send_json_error( ip_core_translate( 'Completa tu nombre, un correo válido y un mensaje de al menos 10 caracteres.', $lang ), 400 );
 	}
 
 	global $wpdb;
@@ -137,13 +141,13 @@ function ip_core_handle_contact_ajax() {
 		wp_mail(
 			$dest_email,
 			sprintf( '[Impacto Positivo] Nuevo contacto (%s) de %s', $inquiry, $name ),
-			"Nombre: {$name}\nCorreo: {$email}\nOrganización: {$org}\nTipo: {$inquiry}\n\nMensaje:\n{$msg}",
+			"Nombre: {$name}\nCorreo: {$email}\nOrganización: {$org}\nTipo: {$inquiry}\nIdioma: {$lang}\n\nMensaje:\n{$msg}",
 			[ 'Reply-To: ' . $name . ' <' . $email . '>' ]
 		);
 	}
 
 	wp_send_json_success( [
-		'message' => __( 'Gracias por escribirnos. Tu mensaje ha sido recibido por el equipo de Asociación Impacto Positivo.', 'impactopositivo' ),
+		'message' => ip_core_translate( 'Gracias por escribirnos. Tu mensaje ha sido recibido por el equipo de Asociación Impacto Positivo.', $lang ),
 	] );
 }
 add_action( 'wp_ajax_ip_submit_contact', 'ip_core_handle_contact_ajax' );

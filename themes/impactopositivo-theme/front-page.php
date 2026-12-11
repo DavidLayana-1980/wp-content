@@ -4,9 +4,9 @@ get_header();
 $order_raw = ip_opt( 'home_sections_order', 'hero,lineas,proyectos,transparencia,apadrinamiento,noticias,cierre' );
 $sections  = array_map( 'trim', explode( ',', $order_raw ) );
 
-$projects_url = get_post_type_archive_link( 'proyecto' ) ?: home_url( '/proyectos/' );
-$spon_url     = get_post_type_archive_link( 'apadrinamiento' ) ?: home_url( '/apadrinamiento/' );
-$blog_url     = get_option( 'page_for_posts' ) ? get_permalink( get_option( 'page_for_posts' ) ) : home_url( '/blog/' );
+$projects_url = ip_archive_url( 'proyecto', 'proyectos' );
+$spon_url     = ip_archive_url( 'apadrinamiento', 'apadrinamiento' );
+$blog_url     = ip_blog_url();
 $transp_url   = ip_get_page_url( 'transparencia', 'page-transparencia.php' );
 $donar_url    = ip_get_page_url( 'donar', 'page-donar.php' );
 $contacto_url = ip_get_page_url( 'contacto', 'page-contacto.php' );
@@ -26,23 +26,23 @@ $hero_img     = ip_opt( 'hero_image_url', '' ) ?: ( get_template_directory_uri()
 
 					<div class="ip-hero__ctas">
 						<a href="<?php echo esc_url( $projects_url ); ?>" class="ip-btn ip-btn--gold">
-							<?php echo esc_html( ip_opt( 'hero_cta_primary', __( 'Explorar proyectos', 'impactopositivo' ) ) ); ?>
+							<?php echo esc_html( ip_opt( 'hero_cta_primary', ip_t( 'Explorar proyectos' ) ) ); ?>
 						</a>
 						<a href="<?php echo esc_url( $donar_url ); ?>" class="ip-btn ip-btn--outline">
-							<?php echo esc_html( ip_opt( 'hero_cta_secondary', __( 'Cómo apoyar', 'impactopositivo' ) ) ); ?>
+							<?php echo esc_html( ip_opt( 'hero_cta_secondary', ip_t( 'Cómo apoyar' ) ) ); ?>
 						</a>
 					</div>
 
 					<div class="ip-hero__facts">
-						<div><strong>8</strong><?php esc_html_e( 'Líneas de acción orientativas', 'impactopositivo' ); ?></div>
-						<div><strong>ES / EN</strong><?php esc_html_e( 'Aportes desde Ecuador y el exterior', 'impactopositivo' ); ?></div>
-						<div><strong><?php esc_html_e( 'Abierta', 'impactopositivo' ); ?></strong><?php esc_html_e( 'Rendición de cuentas y biblioteca', 'impactopositivo' ); ?></div>
+						<div><strong>8</strong><?php ip_te( 'Líneas de acción orientativas' ); ?></div>
+						<div><strong>ES / EN</strong><?php ip_te( 'Aportes desde Ecuador y el exterior' ); ?></div>
+						<div><strong><?php ip_te( 'Abierta' ); ?></strong><?php ip_te( 'Rendición de cuentas y biblioteca' ); ?></div>
 					</div>
 				</div>
 
 				<div class="ip-hero__media">
 					<img src="<?php echo esc_url( $hero_img ); ?>"
-					     alt="<?php esc_attr_e( 'Trabajo colaborativo comunitario en Ecuador — Asociación Impacto Positivo', 'impactopositivo' ); ?>"
+					     alt="<?php ip_ta( 'Trabajo colaborativo comunitario en Ecuador — Asociación Impacto Positivo' ); ?>"
 					     width="1200" height="900" fetchpriority="high" decoding="async">
 				</div>
 			</div>
@@ -56,11 +56,11 @@ $hero_img     = ip_opt( 'hero_image_url', '' ) ?: ( get_template_directory_uri()
 			<div class="ip-container">
 				<div class="ip-section-head">
 					<div>
-						<span class="ip-kicker"><?php esc_html_e( 'Marco de trabajo orientativo', 'impactopositivo' ); ?></span>
-						<h2 style="margin:0;"><?php esc_html_e( 'Ocho líneas de acción', 'impactopositivo' ); ?></h2>
+						<span class="ip-kicker"><?php ip_te( 'Marco de trabajo orientativo' ); ?></span>
+						<h2 style="margin:0;"><?php ip_te( 'Ocho líneas de acción' ); ?></h2>
 					</div>
 					<a href="<?php echo esc_url( $projects_url ); ?>" class="ip-link-inline">
-						<?php esc_html_e( 'Explorar catálogo filtrable →', 'impactopositivo' ); ?>
+						<?php ip_te( 'Explorar catálogo filtrable →' ); ?>
 					</a>
 				</div>
 
@@ -80,7 +80,7 @@ $hero_img     = ip_opt( 'hero_image_url', '' ) ?: ( get_template_directory_uri()
 							</h3>
 							<p class="ip-line-card__desc"><?php echo esc_html( $linea->description ); ?></p>
 							<a class="ip-line-card__link" href="<?php echo esc_url( is_wp_error( $term_url ) ? $projects_url : $term_url ); ?>">
-								<?php esc_html_e( 'Ver iniciativas →', 'impactopositivo' ); ?>
+								<?php ip_te( 'Ver iniciativas →' ); ?>
 							</a>
 						</article>
 					<?php endforeach; ?>
@@ -94,11 +94,11 @@ $hero_img     = ip_opt( 'hero_image_url', '' ) ?: ( get_template_directory_uri()
 			<div class="ip-container">
 				<div class="ip-section-head">
 					<div>
-						<span class="ip-kicker"><?php esc_html_e( 'Acción en territorio', 'impactopositivo' ); ?></span>
-						<h2 style="margin:0;"><?php esc_html_e( 'Proyectos destacados', 'impactopositivo' ); ?></h2>
+						<span class="ip-kicker"><?php ip_te( 'Acción en territorio' ); ?></span>
+						<h2 style="margin:0;"><?php ip_te( 'Proyectos destacados' ); ?></h2>
 					</div>
 					<a href="<?php echo esc_url( $projects_url ); ?>" class="ip-link-inline">
-						<?php esc_html_e( 'Ver catálogo completo con filtros →', 'impactopositivo' ); ?>
+						<?php ip_te( 'Ver catálogo completo con filtros →' ); ?>
 					</a>
 				</div>
 
@@ -156,7 +156,7 @@ $hero_img     = ip_opt( 'hero_image_url', '' ) ?: ( get_template_directory_uri()
 									<p class="ip-card__excerpt"><?php echo esc_html( wp_trim_words( get_the_excerpt(), 20 ) ); ?></p>
 
 									<?php if ( 'crowdfunding' === $tipo && $meta > 0 ) : ?>
-										<div class="ip-progress" role="progressbar" aria-valuenow="<?php echo (int) $pct; ?>" aria-valuemin="0" aria-valuemax="100" aria-label="<?php esc_attr_e( 'Avance de recaudación', 'impactopositivo' ); ?>">
+										<div class="ip-progress" role="progressbar" aria-valuenow="<?php echo (int) $pct; ?>" aria-valuemin="0" aria-valuemax="100" aria-label="<?php ip_ta( 'Avance de recaudación' ); ?>">
 											<div class="ip-progress__fill" style="width:<?php echo (int) $pct; ?>%;"></div>
 										</div>
 										<div class="ip-progress__stats ip-tabular">
@@ -168,11 +168,11 @@ $hero_img     = ip_opt( 'hero_image_url', '' ) ?: ( get_template_directory_uri()
 										        data-dest-type="proyecto"
 										        data-dest-id="<?php echo (int) $pid; ?>"
 										        data-title="<?php the_title_attribute(); ?>">
-											<?php esc_html_e( 'Apoyar este proyecto', 'impactopositivo' ); ?>
+											<?php ip_te( 'Apoyar este proyecto' ); ?>
 										</button>
 									<?php else : ?>
 										<a href="<?php the_permalink(); ?>" class="ip-btn ip-btn--outline ip-btn--full">
-											<?php esc_html_e( 'Ver ficha del proyecto', 'impactopositivo' ); ?>
+											<?php ip_te( 'Ver ficha del proyecto' ); ?>
 										</a>
 									<?php endif; ?>
 								</div>
@@ -196,7 +196,7 @@ $hero_img     = ip_opt( 'hero_image_url', '' ) ?: ( get_template_directory_uri()
 									<p class="ip-card__excerpt"><?php echo esc_html( $d['extracto'] ); ?></p>
 
 									<?php if ( 'crowdfunding' === $d['modalidad'] && $d['meta'] > 0 ) : ?>
-										<div class="ip-progress" role="progressbar" aria-valuenow="<?php echo (int) $pct; ?>" aria-valuemin="0" aria-valuemax="100" aria-label="<?php esc_attr_e( 'Avance demostrativo de recaudación', 'impactopositivo' ); ?>">
+										<div class="ip-progress" role="progressbar" aria-valuenow="<?php echo (int) $pct; ?>" aria-valuemin="0" aria-valuemax="100" aria-label="<?php ip_ta( 'Avance demostrativo de recaudación' ); ?>">
 											<div class="ip-progress__fill" style="width:<?php echo (int) $pct; ?>%;"></div>
 										</div>
 										<div class="ip-progress__stats ip-tabular">
@@ -208,11 +208,11 @@ $hero_img     = ip_opt( 'hero_image_url', '' ) ?: ( get_template_directory_uri()
 										        data-dest-type="proyecto"
 										        data-dest-id="0"
 										        data-title="<?php echo esc_attr( $d['titulo'] ); ?>">
-											<?php esc_html_e( 'Apoyar este proyecto', 'impactopositivo' ); ?>
+											<?php ip_te( 'Apoyar este proyecto' ); ?>
 										</button>
 									<?php else : ?>
 										<a href="<?php echo esc_url( $d['url'] ); ?>" class="ip-btn ip-btn--outline ip-btn--full">
-											<?php esc_html_e( 'Explorar catálogo de proyectos', 'impactopositivo' ); ?>
+											<?php ip_te( 'Explorar catálogo de proyectos' ); ?>
 										</a>
 									<?php endif; ?>
 								</div>
@@ -230,11 +230,11 @@ $hero_img     = ip_opt( 'hero_image_url', '' ) ?: ( get_template_directory_uri()
 			<div class="ip-container">
 				<div class="ip-section-head">
 					<div>
-						<span class="ip-kicker"><?php esc_html_e( 'Transparencia y rendición de cuentas', 'impactopositivo' ); ?></span>
-						<h2 style="margin:0;"><?php esc_html_e( 'Cómo funciona tu apoyo en Impacto Positivo', 'impactopositivo' ); ?></h2>
+						<span class="ip-kicker"><?php ip_te( 'Transparencia y rendición de cuentas' ); ?></span>
+						<h2 style="margin:0;"><?php ip_te( 'Cómo funciona tu apoyo en Impacto Positivo' ); ?></h2>
 					</div>
 					<a href="<?php echo esc_url( $transp_url ); ?>" class="ip-link-inline">
-						<?php esc_html_e( 'Ir al portal de Transparencia →', 'impactopositivo' ); ?>
+						<?php ip_te( 'Ir al portal de Transparencia →' ); ?>
 					</a>
 				</div>
 
@@ -263,19 +263,19 @@ $hero_img     = ip_opt( 'hero_image_url', '' ) ?: ( get_template_directory_uri()
 		<section class="ip-section ip-section--dark">
 			<div class="ip-container" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:36px;align-items:center;">
 				<div>
-					<span class="ip-kicker ip-kicker--on-dark"><?php esc_html_e( 'Programa de Apadrinamiento NNA', 'impactopositivo' ); ?></span>
-					<h2><?php esc_html_e( 'Acompañamiento integral con estricta salvaguarda de identidad', 'impactopositivo' ); ?></h2>
+					<span class="ip-kicker ip-kicker--on-dark"><?php ip_te( 'Programa de Apadrinamiento NNA' ); ?></span>
+					<h2><?php ip_te( 'Acompañamiento integral con estricta salvaguarda de identidad' ); ?></h2>
 					<p style="color:rgba(246,244,239,0.9);margin-bottom:24px;">
-						<?php esc_html_e( 'El programa de apadrinamiento prioriza la protección de datos y la dignidad de niños, niñas y adolescentes: no se publican datos sensibles ni perfiles identificables. Este bloque puede activarse u ocultarse desde el panel de WordPress.', 'impactopositivo' ); ?>
+						<?php ip_te( 'El programa de apadrinamiento prioriza la protección de datos y la dignidad de niños, niñas y adolescentes: no se publican datos sensibles ni perfiles identificables. Este bloque puede activarse u ocultarse desde el panel de WordPress.' ); ?>
 					</p>
 					<a href="<?php echo esc_url( $spon_url ); ?>" class="ip-btn ip-btn--gold">
-						<?php esc_html_e( 'Conocer el programa y criterios de salvaguarda', 'impactopositivo' ); ?>
+						<?php ip_te( 'Conocer el programa y criterios de salvaguarda' ); ?>
 					</a>
 				</div>
 				<div style="border:1px solid rgba(246,244,239,0.2);border-radius:8px;padding:28px;background:rgba(255,255,255,0.05);">
-					<h3 style="margin-bottom:10px;"><?php esc_html_e( 'Compromiso de protección NNA', 'impactopositivo' ); ?></h3>
+					<h3 style="margin-bottom:10px;"><?php ip_te( 'Compromiso de protección NNA' ); ?></h3>
 					<p style="font-size:14px;color:rgba(246,244,239,0.88);margin:0;">
-						<?php esc_html_e( 'Utilizamos códigos o alias protegidos, reportes periódicos de avance programático y cumplimiento de la Ley Orgánica de Protección de Datos Personales del Ecuador (LOPDP).', 'impactopositivo' ); ?>
+						<?php ip_te( 'Utilizamos códigos o alias protegidos, reportes periódicos de avance programático y cumplimiento de la Ley Orgánica de Protección de Datos Personales del Ecuador (LOPDP).' ); ?>
 					</p>
 				</div>
 			</div>
@@ -287,11 +287,11 @@ $hero_img     = ip_opt( 'hero_image_url', '' ) ?: ( get_template_directory_uri()
 			<div class="ip-container">
 				<div class="ip-section-head">
 					<div>
-						<span class="ip-kicker"><?php esc_html_e( 'Bitácora y novedades', 'impactopositivo' ); ?></span>
-						<h2 style="margin:0;"><?php esc_html_e( 'Noticias y crónicas desde el territorio', 'impactopositivo' ); ?></h2>
+						<span class="ip-kicker"><?php ip_te( 'Bitácora y novedades' ); ?></span>
+						<h2 style="margin:0;"><?php ip_te( 'Noticias y crónicas desde el territorio' ); ?></h2>
 					</div>
 					<a href="<?php echo esc_url( $blog_url ); ?>" class="ip-link-inline">
-						<?php esc_html_e( 'Ver todas las publicaciones →', 'impactopositivo' ); ?>
+						<?php ip_te( 'Ver todas las publicaciones →' ); ?>
 					</a>
 				</div>
 
@@ -305,14 +305,14 @@ $hero_img     = ip_opt( 'hero_image_url', '' ) ?: ( get_template_directory_uri()
 									<time class="ip-meta-line" datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time>
 									<h3 class="ip-card__title"><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h3>
 									<p class="ip-card__excerpt"><?php echo esc_html( wp_trim_words( get_the_excerpt(), 22 ) ); ?></p>
-									<a href="<?php the_permalink(); ?>" class="ip-link-inline"><?php esc_html_e( 'Leer publicación →', 'impactopositivo' ); ?></a>
+									<a href="<?php the_permalink(); ?>" class="ip-link-inline"><?php ip_te( 'Leer publicación →' ); ?></a>
 								</div>
 							</article>
 						<?php endwhile;
 						wp_reset_postdata();
 					else : ?>
 						<div class="ip-notice" style="grid-column:1 / -1;">
-							<?php esc_html_e( 'Las noticias y crónicas publicadas en WordPress (Entradas → Añadir nueva) aparecerán aquí automáticamente.', 'impactopositivo' ); ?>
+							<?php ip_te( 'Las noticias y crónicas publicadas en WordPress (Entradas → Añadir nueva) aparecerán aquí automáticamente.' ); ?>
 						</div>
 					<?php endif; ?>
 				</div>
@@ -324,15 +324,15 @@ $hero_img     = ip_opt( 'hero_image_url', '' ) ?: ( get_template_directory_uri()
 		<section class="ip-section ip-section--white">
 			<div class="ip-container" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:24px;">
 				<div style="max-width:62ch;">
-					<span class="ip-kicker"><?php esc_html_e( 'Alianzas, voluntariado y aportes', 'impactopositivo' ); ?></span>
-					<h2 style="margin-bottom:10px;"><?php esc_html_e( 'Súmate como persona donante, entidad aliada o voluntariado', 'impactopositivo' ); ?></h2>
+					<span class="ip-kicker"><?php ip_te( 'Alianzas, voluntariado y aportes' ); ?></span>
+					<h2 style="margin-bottom:10px;"><?php ip_te( 'Súmate como persona donante, entidad aliada o voluntariado' ); ?></h2>
 					<p style="margin:0;color:var(--ip-muted-text);">
-						<?php esc_html_e( 'Trabajamos con personas donantes en Ecuador y el exterior, empresas y cooperación internacional.', 'impactopositivo' ); ?>
+						<?php ip_te( 'Trabajamos con personas donantes en Ecuador y el exterior, empresas y cooperación internacional.' ); ?>
 					</p>
 				</div>
 				<div style="display:flex;flex-wrap:wrap;gap:12px;">
-					<a href="<?php echo esc_url( $donar_url ); ?>" class="ip-btn ip-btn--gold"><?php esc_html_e( 'Cómo apoyar', 'impactopositivo' ); ?></a>
-					<a href="<?php echo esc_url( $contacto_url ); ?>" class="ip-btn ip-btn--outline"><?php esc_html_e( 'Proponer una alianza', 'impactopositivo' ); ?></a>
+					<a href="<?php echo esc_url( $donar_url ); ?>" class="ip-btn ip-btn--gold"><?php ip_te( 'Cómo apoyar' ); ?></a>
+					<a href="<?php echo esc_url( $contacto_url ); ?>" class="ip-btn ip-btn--outline"><?php ip_te( 'Proponer una alianza' ); ?></a>
 				</div>
 			</div>
 		</section>

@@ -2,8 +2,8 @@
 /* Template Name: Transparencia y Rendición de Cuentas */
 get_header();
 
-$q_anio  = isset( $_GET['anio'] ) ? absint( $_GET['anio'] ) : 0;
-$q_cat   = isset( $_GET['cat'] ) ? sanitize_title( wp_unslash( $_GET['cat'] ) ) : '';
+$q_anio   = isset( $_GET['anio'] ) ? absint( $_GET['anio'] ) : 0;
+$q_cat    = isset( $_GET['cat'] ) ? sanitize_title( wp_unslash( $_GET['cat'] ) ) : '';
 $page_url = get_permalink();
 
 $doc_args = [
@@ -40,14 +40,14 @@ $cats       = get_terms( [ 'taxonomy' => 'categoria_transparencia', 'hide_empty'
 		<div class="ip-container">
 			<?php
 			ip_render_breadcrumbs( [
-				[ 'label' => __( 'Inicio', 'impactopositivo' ), 'url' => home_url( '/' ) ],
-				[ 'label' => __( 'Transparencia', 'impactopositivo' ) ],
+				[ 'label' => ip_t( 'Inicio' ), 'url' => ip_home_url() ],
+				[ 'label' => ip_t( 'Transparencia' ) ],
 			] );
 			?>
-			<span class="ip-kicker ip-kicker--on-dark"><?php esc_html_e( 'Rendición de cuentas abierta', 'impactopositivo' ); ?></span>
-			<h1><?php esc_html_e( 'Transparencia y gobernanza', 'impactopositivo' ); ?></h1>
+			<span class="ip-kicker ip-kicker--on-dark"><?php ip_te( 'Rendición de cuentas abierta' ); ?></span>
+			<h1><?php ip_te( 'Transparencia y gobernanza' ); ?></h1>
 			<p class="ip-page-hero__lead">
-				<?php esc_html_e( 'Repositorio organizado por año y categoría para consultar informes anuales, estados financieros, estatutos, auditorías y políticas de salvaguarda.', 'impactopositivo' ); ?>
+				<?php ip_te( 'Repositorio organizado por año y categoría para consultar informes anuales, estados financieros, estatutos, auditorías y políticas de salvaguarda.' ); ?>
 			</p>
 		</div>
 	</section>
@@ -55,28 +55,28 @@ $cats       = get_terms( [ 'taxonomy' => 'categoria_transparencia', 'hide_empty'
 	<section class="ip-section">
 		<div class="ip-container">
 			<div class="ip-notice" style="margin-bottom:28px;">
-				<strong><?php esc_html_e( 'Datos legales y gobernanza:', 'impactopositivo' ); ?></strong>
+				<strong><?php ip_te( 'Datos legales y gobernanza:' ); ?></strong>
 				<?php echo esc_html( ip_opt( 'legal_registry', '' ) ); ?>
 			</div>
 
-			<form method="get" action="<?php echo esc_url( $page_url ); ?>" class="ip-filter-form" aria-label="<?php esc_attr_e( 'Filtrar documentos de transparencia', 'impactopositivo' ); ?>">
+			<form method="get" action="<?php echo esc_url( $page_url ); ?>" class="ip-filter-form" aria-label="<?php ip_ta( 'Filtrar documentos de transparencia' ); ?>">
 				<div class="ip-field">
-					<label for="tr-anio"><?php esc_html_e( 'Año fiscal', 'impactopositivo' ); ?></label>
-					<input type="number" id="tr-anio" name="anio" min="2015" max="2100" value="<?php echo $q_anio ? (int) $q_anio : ''; ?>" placeholder="<?php esc_attr_e( 'Ej. 2026', 'impactopositivo' ); ?>">
+					<label for="tr-anio"><?php ip_te( 'Año fiscal' ); ?></label>
+					<input type="number" id="tr-anio" name="anio" min="2015" max="2100" value="<?php echo $q_anio ? (int) $q_anio : ''; ?>" placeholder="<?php ip_ta( 'Ej. 2026' ); ?>">
 				</div>
 				<div class="ip-field">
-					<label for="tr-cat"><?php esc_html_e( 'Categoría', 'impactopositivo' ); ?></label>
+					<label for="tr-cat"><?php ip_te( 'Categoría' ); ?></label>
 					<select id="tr-cat" name="cat">
-						<option value=""><?php esc_html_e( 'Todas las categorías', 'impactopositivo' ); ?></option>
+						<option value=""><?php ip_te( 'Todas las categorías' ); ?></option>
 						<?php if ( ! is_wp_error( $cats ) ) : foreach ( $cats as $c ) : ?>
 							<option value="<?php echo esc_attr( $c->slug ); ?>" <?php selected( $q_cat, $c->slug ); ?>><?php echo esc_html( $c->name ); ?></option>
 						<?php endforeach; endif; ?>
 					</select>
 				</div>
 				<div style="display:flex;gap:8px;grid-column:span 2;">
-					<button type="submit" class="ip-btn ip-btn--navy"><?php esc_html_e( 'Filtrar documentos', 'impactopositivo' ); ?></button>
+					<button type="submit" class="ip-btn ip-btn--navy"><?php ip_te( 'Filtrar documentos' ); ?></button>
 					<?php if ( $q_anio || $q_cat ) : ?>
-						<a href="<?php echo esc_url( $page_url ); ?>" class="ip-btn ip-btn--outline"><?php esc_html_e( 'Ver todos', 'impactopositivo' ); ?></a>
+						<a href="<?php echo esc_url( $page_url ); ?>" class="ip-btn ip-btn--outline"><?php ip_te( 'Ver todos' ); ?></a>
 					<?php endif; ?>
 				</div>
 			</form>
@@ -103,7 +103,7 @@ $cats       = get_terms( [ 'taxonomy' => 'categoria_transparencia', 'hide_empty'
 							</div>
 							<?php if ( $url ) : ?>
 								<a href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener noreferrer" class="ip-btn ip-btn--outline">
-									<?php esc_html_e( 'Descargar documento', 'impactopositivo' ); ?>
+									<?php ip_te( 'Descargar documento' ); ?>
 								</a>
 							<?php endif; ?>
 						</article>
@@ -111,7 +111,7 @@ $cats       = get_terms( [ 'taxonomy' => 'categoria_transparencia', 'hide_empty'
 				</div>
 			<?php else : ?>
 				<div class="ip-notice">
-					<?php esc_html_e( 'Aún no se han cargado informes descargables. El equipo puede subirlos desde WordPress → Documentos de Transparencia → Añadir informe (admitiendo enlaces de la Biblioteca de Medios o de CDN/almacenamiento externo).', 'impactopositivo' ); ?>
+					<?php ip_te( 'Aún no se han cargado informes descargables. El equipo puede subirlos desde WordPress → Documentos de Transparencia → Añadir informe (admitiendo enlaces de la Biblioteca de Medios o de CDN/almacenamiento externo).' ); ?>
 				</div>
 			<?php endif; ?>
 		</div>

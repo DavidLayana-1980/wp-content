@@ -8,14 +8,14 @@ $priv_url = ip_get_page_url( 'privacidad', 'page-privacidad.php' );
 		<div class="ip-container">
 			<?php
 			ip_render_breadcrumbs( [
-				[ 'label' => __( 'Inicio', 'impactopositivo' ), 'url' => home_url( '/' ) ],
-				[ 'label' => __( 'Apadrinamiento NNA', 'impactopositivo' ) ],
+				[ 'label' => ip_t( 'Inicio' ), 'url' => ip_home_url() ],
+				[ 'label' => ip_t( 'Apadrinamiento NNA' ) ],
 			] );
 			?>
-			<span class="ip-kicker ip-kicker--on-dark"><?php esc_html_e( 'Programa de acompañamiento y protección', 'impactopositivo' ); ?></span>
-			<h1><?php esc_html_e( 'Programa de Apadrinamiento NNA', 'impactopositivo' ); ?></h1>
+			<span class="ip-kicker ip-kicker--on-dark"><?php ip_te( 'Programa de acompañamiento y protección' ); ?></span>
+			<h1><?php ip_te( 'Programa de Apadrinamiento NNA' ); ?></h1>
 			<p class="ip-page-hero__lead">
-				<?php esc_html_e( 'Acompañamiento integral bajo estándares de salvaguarda de la niñez y adolescencia: nunca publicamos nombres completos, ubicaciones precisas ni fotografías identificables.', 'impactopositivo' ); ?>
+				<?php ip_te( 'Acompañamiento integral bajo estándares de salvaguarda de la niñez y adolescencia: nunca publicamos nombres completos, ubicaciones precisas ni fotografías identificables.' ); ?>
 			</p>
 		</div>
 	</section>
@@ -23,9 +23,9 @@ $priv_url = ip_get_page_url( 'privacidad', 'page-privacidad.php' );
 	<section class="ip-section">
 		<div class="ip-container">
 			<div class="ip-notice" style="margin-bottom:28px;">
-				<strong><?php esc_html_e( 'Criterios de privacidad y salvaguarda NNA:', 'impactopositivo' ); ?></strong>
-				<?php esc_html_e( 'Todos los perfiles utilizan códigos o alias protegidos y cuentan con revisión interna conforme a la Ley Orgánica de Protección de Datos Personales (LOPDP). ', 'impactopositivo' ); ?>
-				<a href="<?php echo esc_url( $priv_url ); ?>#salvaguarda-nna" class="ip-link-inline"><?php esc_html_e( 'Leer borrador de política de salvaguarda →', 'impactopositivo' ); ?></a>
+				<strong><?php ip_te( 'Criterios de privacidad y salvaguarda NNA:' ); ?></strong>
+				<?php ip_te( 'Todos los perfiles utilizan códigos o alias protegidos y cuentan con revisión interna conforme a la Ley Orgánica de Protección de Datos Personales (LOPDP). ' ); ?>
+				<a href="<?php echo esc_url( $priv_url ); ?>#salvaguarda-nna" class="ip-link-inline"><?php ip_te( 'Leer borrador de política de salvaguarda →' ); ?></a>
 			</div>
 
 			<?php if ( have_posts() ) : ?>
@@ -44,7 +44,7 @@ $priv_url = ip_get_page_url( 'privacidad', 'page-privacidad.php' );
 						<article class="ip-card">
 							<div class="ip-card__body">
 								<div class="ip-meta-line">
-									<?php echo 'apadrinado' === $estado ? esc_html__( 'Acompañamiento activo', 'impactopositivo' ) : esc_html__( 'Disponible para acompañamiento', 'impactopositivo' ); ?>
+									<?php echo esc_html( 'apadrinado' === $estado ? ip_t( 'Acompañamiento activo' ) : ip_t( 'Disponible para acompañamiento' ) ); ?>
 									<?php echo $rango ? ' · ' . esc_html( $rango ) : ''; ?>
 								</div>
 								<h2 class="ip-card__title"><a href="<?php the_permalink(); ?>"><?php echo esc_html( $codigo ); ?></a></h2>
@@ -60,8 +60,8 @@ $priv_url = ip_get_page_url( 'privacidad', 'page-privacidad.php' );
 									        data-dest-id="<?php echo (int) $pid; ?>"
 									        data-freq="monthly"
 									        data-amount="<?php echo (int) $monto; ?>"
-									        data-title="<?php echo esc_attr( 'Apadrinamiento: ' . $codigo ); ?>">
-										<?php printf( esc_html__( 'Acompañar ($%d / mes)', 'impactopositivo' ), (int) $monto ); ?>
+									        data-title="<?php echo esc_attr( ip_t( 'Apadrinamiento:' ) . ' ' . $codigo ); ?>">
+										<?php echo esc_html( sprintf( ip_t( 'Acompañar ($%d / mes)' ), (int) $monto ) ); ?>
 									</button>
 								<?php endif; ?>
 							</div>
@@ -71,9 +71,9 @@ $priv_url = ip_get_page_url( 'privacidad', 'page-privacidad.php' );
 				<?php the_posts_pagination(); ?>
 			<?php else : ?>
 				<div class="ip-notice">
-					<p style="margin-bottom:14px;"><?php esc_html_e( 'Aún no se han publicado cupos de acompañamiento desde WordPress (Apadrinamiento NNA → Añadir perfil protegido). También puedes aportar al fondo general de niñez y educación.', 'impactopositivo' ); ?></p>
-					<button type="button" class="ip-btn ip-btn--gold" data-ip-donate="1" data-dest-type="apadrinamiento" data-freq="monthly" data-title="<?php esc_attr_e( 'Programa de Apadrinamiento NNA', 'impactopositivo' ); ?>">
-						<?php esc_html_e( 'Consultar o aportar al programa', 'impactopositivo' ); ?>
+					<p style="margin-bottom:14px;"><?php ip_te( 'Aún no se han publicado cupos de acompañamiento desde WordPress (Apadrinamiento NNA → Añadir perfil protegido). También puedes aportar al fondo general de niñez y educación.' ); ?></p>
+					<button type="button" class="ip-btn ip-btn--gold" data-ip-donate="1" data-dest-type="apadrinamiento" data-freq="monthly" data-title="<?php ip_ta( 'Programa de Apadrinamiento NNA' ); ?>">
+						<?php ip_te( 'Consultar o aportar al programa' ); ?>
 					</button>
 				</div>
 			<?php endif; ?>

@@ -25,8 +25,8 @@ get_header();
 		<div class="ip-container">
 			<?php
 			ip_render_breadcrumbs( [
-				[ 'label' => __( 'Inicio', 'impactopositivo' ), 'url' => home_url( '/' ) ],
-				[ 'label' => __( 'Proyectos', 'impactopositivo' ), 'url' => get_post_type_archive_link( 'proyecto' ) ],
+				[ 'label' => ip_t( 'Inicio' ), 'url' => ip_home_url() ],
+				[ 'label' => ip_t( 'Proyectos' ), 'url' => ip_archive_url( 'proyecto', 'proyectos' ) ],
 				[ 'label' => get_the_title() ],
 			] );
 			?>
@@ -49,10 +49,10 @@ get_header();
 					<p style="font-size:14px;color:var(--ip-muted-text);margin-bottom:24px;">
 						<?php echo esc_html( $ubicacion ); ?>
 						<?php if ( $fecha_inicio ) : ?>
-							· <?php esc_html_e( 'Inicio:', 'impactopositivo' ); ?> <?php echo esc_html( $fecha_inicio ); ?>
+							· <?php ip_te( 'Inicio:' ); ?> <?php echo esc_html( $fecha_inicio ); ?>
 						<?php endif; ?>
 						<?php if ( $fecha_fin ) : ?>
-							· <?php esc_html_e( 'Cierre:', 'impactopositivo' ); ?> <?php echo esc_html( $fecha_fin ); ?>
+							· <?php ip_te( 'Cierre:' ); ?> <?php echo esc_html( $fecha_fin ); ?>
 						<?php endif; ?>
 						<?php if ( $alcance ) : ?>
 							· <?php echo esc_html( $alcance ); ?>
@@ -67,7 +67,7 @@ get_header();
 
 					<?php if ( $objetivo ) : ?>
 						<div class="ip-notice" style="margin-bottom:24px;">
-							<h2 style="font-size:20px;margin-bottom:8px;"><?php esc_html_e( 'Objetivo del proyecto', 'impactopositivo' ); ?></h2>
+							<h2 style="font-size:20px;margin-bottom:8px;"><?php ip_te( 'Objetivo del proyecto' ); ?></h2>
 							<p style="margin:0;"><?php echo esc_html( $objetivo ); ?></p>
 						</div>
 					<?php endif; ?>
@@ -80,7 +80,7 @@ get_header();
 					$avances = array_filter( array_map( 'trim', explode( "\n", (string) $avances_raw ) ) );
 					if ( ! empty( $avances ) ) : ?>
 						<section style="margin-top:36px;">
-							<h2><?php esc_html_e( 'Avances e hitos registrados', 'impactopositivo' ); ?></h2>
+							<h2><?php ip_te( 'Avances e hitos registrados' ); ?></h2>
 							<ul style="list-style:none;padding:0;margin:0;display:grid;gap:12px;">
 								<?php foreach ( $avances as $line ) :
 									$parts = array_map( 'trim', explode( '|', $line, 2 ) );
@@ -101,7 +101,7 @@ get_header();
 					$galeria = array_filter( array_map( 'trim', explode( "\n", (string) $galeria_raw ) ) );
 					if ( ! empty( $galeria ) ) : ?>
 						<section style="margin-top:36px;">
-							<h2><?php esc_html_e( 'Galería fotográfica', 'impactopositivo' ); ?></h2>
+							<h2><?php ip_te( 'Galería fotográfica' ); ?></h2>
 							<div class="ip-cards-grid">
 								<?php foreach ( $galeria as $img_url ) : ?>
 									<figure style="margin:0;border:1px solid var(--ip-sand);border-radius:8px;overflow:hidden;background:var(--ip-white);">
@@ -116,17 +116,17 @@ get_header();
 					$informes = array_filter( array_map( 'trim', explode( "\n", (string) $informes_raw ) ) );
 					if ( ! empty( $informes ) ) : ?>
 						<section style="margin-top:36px;">
-							<h2><?php esc_html_e( 'Informes y documentos asociados', 'impactopositivo' ); ?></h2>
+							<h2><?php ip_te( 'Informes y documentos asociados' ); ?></h2>
 							<ul style="list-style:none;padding:0;margin:0;display:grid;gap:10px;">
 								<?php foreach ( $informes as $inf ) :
 									$parts = array_map( 'trim', explode( '|', $inf, 2 ) );
-									$label = count( $parts ) === 2 ? $parts[0] : __( 'Descargar documento PDF', 'impactopositivo' );
+									$label = count( $parts ) === 2 ? $parts[0] : ip_t( 'Descargar documento PDF' );
 									$url   = count( $parts ) === 2 ? $parts[1] : $parts[0];
 									?>
 									<li class="ip-notice" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
 										<span><?php echo esc_html( $label ); ?></span>
 										<a href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener noreferrer" class="ip-btn ip-btn--outline">
-											<?php esc_html_e( 'Descargar', 'impactopositivo' ); ?>
+											<?php ip_te( 'Descargar' ); ?>
 										</a>
 									</li>
 								<?php endforeach; ?>
@@ -135,10 +135,10 @@ get_header();
 					<?php endif; ?>
 				</article>
 
-				<aside class="ip-aside-box" aria-label="<?php esc_attr_e( 'Resumen de financiamiento y apoyo', 'impactopositivo' ); ?>">
+				<aside class="ip-aside-box" aria-label="<?php ip_ta( 'Resumen de financiamiento y apoyo' ); ?>">
 					<span class="ip-kicker"><?php echo esc_html( ip_project_modality_label( $tipo ) ); ?></span>
 					<p style="font-size:13.5px;color:var(--ip-muted-text);margin-bottom:16px;">
-						<strong><?php esc_html_e( 'Estado:', 'impactopositivo' ); ?></strong> <?php echo esc_html( ip_project_status_label( $estado ) ); ?>
+						<strong><?php ip_te( 'Estado:' ); ?></strong> <?php echo esc_html( ip_project_status_label( $estado ) ); ?>
 					</p>
 
 					<?php if ( 'crowdfunding' === $tipo && $meta > 0 ) : ?>
@@ -146,25 +146,25 @@ get_header();
 							$<?php echo esc_html( number_format( $recaudado, 0 ) ); ?>
 						</div>
 						<p class="ip-tabular" style="font-size:13.5px;color:var(--ip-muted-text);margin-bottom:12px;">
-							<?php printf( esc_html__( 'recaudados de $%1$s (%2$d%%)', 'impactopositivo' ), esc_html( number_format( $meta, 0 ) ), (int) $pct ); ?>
+							<?php echo esc_html( sprintf( ip_t( 'recaudados de $%1$s (%2$d%%)' ), number_format( $meta, 0 ), (int) $pct ) ); ?>
 						</p>
 						<div class="ip-progress" role="progressbar" aria-valuenow="<?php echo (int) $pct; ?>" aria-valuemin="0" aria-valuemax="100" style="margin-bottom:12px;">
 							<div class="ip-progress__fill" style="width:<?php echo (int) $pct; ?>%;"></div>
 						</div>
 						<p class="ip-tabular" style="font-size:13.5px;margin-bottom:18px;">
-							<?php printf( esc_html__( 'Restan $%s para alcanzar la meta estimada.', 'impactopositivo' ), esc_html( number_format( $faltante, 0 ) ) ); ?>
+							<?php echo esc_html( sprintf( ip_t( 'Restan $%s para alcanzar la meta estimada.' ), number_format( $faltante, 0 ) ) ); ?>
 						</p>
 						<button type="button" class="ip-btn ip-btn--gold ip-btn--full"
 						        data-ip-donate="1"
 						        data-dest-type="proyecto"
 						        data-dest-id="<?php echo (int) $pid; ?>"
 						        data-title="<?php the_title_attribute(); ?>">
-							<?php esc_html_e( 'Aportar a este proyecto', 'impactopositivo' ); ?>
+							<?php ip_te( 'Aportar a este proyecto' ); ?>
 						</button>
 					<?php else : ?>
 						<?php if ( $aliado ) : ?>
 							<p style="font-size:14px;margin-bottom:16px;">
-								<strong><?php esc_html_e( 'Fuente / aliado:', 'impactopositivo' ); ?></strong><br>
+								<strong><?php ip_te( 'Fuente / aliado:' ); ?></strong><br>
 								<?php echo esc_html( $aliado ); ?>
 							</p>
 						<?php endif; ?>
@@ -173,7 +173,7 @@ get_header();
 						        data-dest-type="proyecto"
 						        data-dest-id="<?php echo (int) $pid; ?>"
 						        data-title="<?php the_title_attribute(); ?>">
-							<?php esc_html_e( 'Respaldar esta iniciativa', 'impactopositivo' ); ?>
+							<?php ip_te( 'Respaldar esta iniciativa' ); ?>
 						</button>
 					<?php endif; ?>
 

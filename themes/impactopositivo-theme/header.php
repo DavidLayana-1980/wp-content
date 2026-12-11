@@ -9,17 +9,18 @@
 <?php wp_body_open(); ?>
 
 <a class="ip-skip-link" href="#contenido-principal">
-	<?php esc_html_e( 'Saltar al contenido principal', 'impactopositivo' ); ?>
+	<?php ip_te( 'Saltar al contenido principal' ); ?>
 </a>
 
 <?php
-$lineas      = ip_get_action_lines();
-$langs       = ip_get_language_switcher_items();
-$org_name    = ip_opt( 'org_name', 'Asociación Impacto Positivo' );
-$logo_light  = get_template_directory_uri() . '/assets/img/brand/logo-ip-light.png';
-$projects_url = get_post_type_archive_link( 'proyecto' ) ?: home_url( '/proyectos/' );
-$spon_url     = get_post_type_archive_link( 'apadrinamiento' ) ?: home_url( '/apadrinamiento/' );
-$blog_url     = get_option( 'page_for_posts' ) ? get_permalink( get_option( 'page_for_posts' ) ) : home_url( '/blog/' );
+$lineas       = ip_get_action_lines();
+$langs        = ip_get_language_switcher_items();
+$org_name     = ip_opt( 'org_name', 'Asociación Impacto Positivo' );
+$logo_light   = get_template_directory_uri() . '/assets/img/brand/logo-ip-light.png';
+$home_url     = ip_home_url();
+$projects_url = ip_archive_url( 'proyecto', 'proyectos' );
+$spon_url     = ip_archive_url( 'apadrinamiento', 'apadrinamiento' );
+$blog_url     = ip_blog_url();
 $nosotros_url = ip_get_page_url( 'nosotros', 'page-nosotros.php' );
 $transp_url   = ip_get_page_url( 'transparencia', 'page-transparencia.php' );
 $biblio_url   = ip_get_page_url( 'biblioteca', 'page-biblioteca.php' );
@@ -29,7 +30,7 @@ $contacto_url = ip_get_page_url( 'contacto', 'page-contacto.php' );
 
 <header class="ip-header">
 	<div class="ip-container ip-header__inner">
-		<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="ip-brand" aria-label="<?php echo esc_attr( $org_name . ' — ' . __( 'Inicio', 'impactopositivo' ) ); ?>">
+		<a href="<?php echo esc_url( $home_url ); ?>" class="ip-brand" aria-label="<?php echo esc_attr( $org_name . ' — ' . ip_t( 'Inicio' ) ); ?>">
 			<?php if ( has_custom_logo() ) : ?>
 				<?php the_custom_logo(); ?>
 			<?php else : ?>
@@ -37,7 +38,7 @@ $contacto_url = ip_get_page_url( 'contacto', 'page-contacto.php' );
 			<?php endif; ?>
 		</a>
 
-		<nav class="ip-nav-desktop" aria-label="<?php esc_attr_e( 'Navegación principal', 'impactopositivo' ); ?>">
+		<nav class="ip-nav-desktop" aria-label="<?php ip_ta( 'Navegación principal' ); ?>">
 			<?php if ( has_nav_menu( 'primary' ) ) : ?>
 				<?php
 				wp_nav_menu( [
@@ -49,10 +50,10 @@ $contacto_url = ip_get_page_url( 'contacto', 'page-contacto.php' );
 				?>
 			<?php else : ?>
 				<ul class="ip-nav-list">
-					<li><a href="<?php echo esc_url( $nosotros_url ); ?>"><?php esc_html_e( 'Nosotros', 'impactopositivo' ); ?></a></li>
+					<li><a href="<?php echo esc_url( $nosotros_url ); ?>"><?php ip_te( 'Nosotros' ); ?></a></li>
 					<li class="ip-has-mega">
 						<button type="button" class="ip-nav-trigger" aria-expanded="false" aria-controls="ip-mega-lineas">
-							<?php esc_html_e( 'Líneas de Acción', 'impactopositivo' ); ?>
+							<?php ip_te( 'Líneas de Acción' ); ?>
 							<span aria-hidden="true">▾</span>
 						</button>
 						<ul id="ip-mega-lineas" class="ip-mega-menu">
@@ -71,16 +72,16 @@ $contacto_url = ip_get_page_url( 'contacto', 'page-contacto.php' );
 							<?php endforeach; ?>
 						</ul>
 					</li>
-					<li><a href="<?php echo esc_url( $projects_url ); ?>"><?php esc_html_e( 'Proyectos', 'impactopositivo' ); ?></a></li>
-					<li><a href="<?php echo esc_url( $biblio_url ); ?>"><?php esc_html_e( 'Biblioteca', 'impactopositivo' ); ?></a></li>
-					<li><a href="<?php echo esc_url( $transp_url ); ?>"><?php esc_html_e( 'Transparencia', 'impactopositivo' ); ?></a></li>
-					<li><a href="<?php echo esc_url( $blog_url ); ?>"><?php esc_html_e( 'Noticias', 'impactopositivo' ); ?></a></li>
+					<li><a href="<?php echo esc_url( $projects_url ); ?>"><?php ip_te( 'Proyectos' ); ?></a></li>
+					<li><a href="<?php echo esc_url( $biblio_url ); ?>"><?php ip_te( 'Biblioteca' ); ?></a></li>
+					<li><a href="<?php echo esc_url( $transp_url ); ?>"><?php ip_te( 'Transparencia' ); ?></a></li>
+					<li><a href="<?php echo esc_url( $blog_url ); ?>"><?php ip_te( 'Noticias' ); ?></a></li>
 				</ul>
 			<?php endif; ?>
 		</nav>
 
 		<div class="ip-header__actions">
-			<div class="ip-lang-switcher" role="navigation" aria-label="<?php esc_attr_e( 'Selector de idioma', 'impactopositivo' ); ?>">
+			<div class="ip-lang-switcher" role="navigation" aria-label="<?php ip_ta( 'Selector de idioma' ); ?>">
 				<?php foreach ( $langs as $code => $lang_item ) : ?>
 					<a href="<?php echo esc_url( $lang_item['url'] ); ?>"
 					   lang="<?php echo esc_attr( $lang_item['slug'] ); ?>"
@@ -92,10 +93,10 @@ $contacto_url = ip_get_page_url( 'contacto', 'page-contacto.php' );
 			</div>
 
 			<a href="<?php echo esc_url( $donar_url ); ?>" class="ip-btn ip-btn--gold">
-				<?php esc_html_e( 'Donar', 'impactopositivo' ); ?>
+				<?php ip_te( 'Donar' ); ?>
 			</a>
 
-			<button type="button" id="ip-mobile-menu-toggle" class="ip-menu-toggle" aria-expanded="false" aria-controls="ip-mobile-drawer" aria-label="<?php esc_attr_e( 'Abrir menú de navegación', 'impactopositivo' ); ?>">
+			<button type="button" id="ip-mobile-menu-toggle" class="ip-menu-toggle" aria-expanded="false" aria-controls="ip-mobile-drawer" aria-label="<?php ip_ta( 'Abrir menú de navegación' ); ?>">
 				<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
 			</button>
 		</div>
@@ -105,18 +106,18 @@ $contacto_url = ip_get_page_url( 'contacto', 'page-contacto.php' );
 
 <!-- Menú móvil accesible -->
 <div id="ip-mobile-drawer" class="ip-mobile-drawer" aria-hidden="true">
-	<div class="ip-mobile-drawer__panel" role="dialog" aria-modal="true" aria-label="<?php esc_attr_e( 'Menú de navegación móvil', 'impactopositivo' ); ?>">
+	<div class="ip-mobile-drawer__panel" role="dialog" aria-modal="true" aria-label="<?php ip_ta( 'Menú de navegación móvil' ); ?>">
 		<div class="ip-mobile-drawer__top">
 			<img src="<?php echo esc_url( $logo_light ); ?>" alt="<?php echo esc_attr( $org_name ); ?>" style="height:34px;width:auto;" width="124" height="34">
-			<button type="button" id="ip-mobile-menu-close" class="ip-modal__close" aria-label="<?php esc_attr_e( 'Cerrar menú', 'impactopositivo' ); ?>">×</button>
+			<button type="button" id="ip-mobile-menu-close" class="ip-modal__close" aria-label="<?php ip_ta( 'Cerrar menú' ); ?>">×</button>
 		</div>
 
 		<ul class="ip-mobile-nav">
-			<li><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Inicio', 'impactopositivo' ); ?></a></li>
-			<li><a href="<?php echo esc_url( $nosotros_url ); ?>"><?php esc_html_e( 'Nosotros', 'impactopositivo' ); ?></a></li>
+			<li><a href="<?php echo esc_url( $home_url ); ?>"><?php ip_te( 'Inicio' ); ?></a></li>
+			<li><a href="<?php echo esc_url( $nosotros_url ); ?>"><?php ip_te( 'Nosotros' ); ?></a></li>
 			<li>
 				<button type="button" class="ip-mobile-accordion-btn" aria-expanded="false" aria-controls="ip-mobile-lineas">
-					<span><?php esc_html_e( 'Líneas de Acción (8)', 'impactopositivo' ); ?></span>
+					<span><?php ip_te( 'Líneas de Acción (8)' ); ?></span>
 					<span aria-hidden="true">+</span>
 				</button>
 				<ul id="ip-mobile-lineas" class="ip-mobile-sub">
@@ -127,16 +128,16 @@ $contacto_url = ip_get_page_url( 'contacto', 'page-contacto.php' );
 					<?php endforeach; ?>
 				</ul>
 			</li>
-			<li><a href="<?php echo esc_url( $projects_url ); ?>"><?php esc_html_e( 'Proyectos', 'impactopositivo' ); ?></a></li>
-			<li><a href="<?php echo esc_url( $spon_url ); ?>"><?php esc_html_e( 'Apadrinamiento NNA', 'impactopositivo' ); ?></a></li>
-			<li><a href="<?php echo esc_url( $biblio_url ); ?>"><?php esc_html_e( 'Biblioteca y Libros', 'impactopositivo' ); ?></a></li>
-			<li><a href="<?php echo esc_url( $transp_url ); ?>"><?php esc_html_e( 'Transparencia', 'impactopositivo' ); ?></a></li>
-			<li><a href="<?php echo esc_url( $blog_url ); ?>"><?php esc_html_e( 'Noticias', 'impactopositivo' ); ?></a></li>
-			<li><a href="<?php echo esc_url( $contacto_url ); ?>"><?php esc_html_e( 'Contacto', 'impactopositivo' ); ?></a></li>
+			<li><a href="<?php echo esc_url( $projects_url ); ?>"><?php ip_te( 'Proyectos' ); ?></a></li>
+			<li><a href="<?php echo esc_url( $spon_url ); ?>"><?php ip_te( 'Apadrinamiento NNA' ); ?></a></li>
+			<li><a href="<?php echo esc_url( $biblio_url ); ?>"><?php ip_te( 'Biblioteca y Libros' ); ?></a></li>
+			<li><a href="<?php echo esc_url( $transp_url ); ?>"><?php ip_te( 'Transparencia' ); ?></a></li>
+			<li><a href="<?php echo esc_url( $blog_url ); ?>"><?php ip_te( 'Noticias' ); ?></a></li>
+			<li><a href="<?php echo esc_url( $contacto_url ); ?>"><?php ip_te( 'Contacto' ); ?></a></li>
 		</ul>
 
 		<a href="<?php echo esc_url( $donar_url ); ?>" class="ip-btn ip-btn--gold ip-btn--full">
-			<?php esc_html_e( 'Cómo apoyar / Donar', 'impactopositivo' ); ?>
+			<?php ip_te( 'Cómo apoyar / Donar' ); ?>
 		</a>
 	</div>
 </div>

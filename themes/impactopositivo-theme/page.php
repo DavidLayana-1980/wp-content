@@ -7,7 +7,7 @@ get_header();
 		<div class="ip-container">
 			<?php
 			ip_render_breadcrumbs( [
-				[ 'label' => __( 'Inicio', 'impactopositivo' ), 'url' => home_url( '/' ) ],
+				[ 'label' => ip_t( 'Inicio' ), 'url' => ip_home_url() ],
 				[ 'label' => get_the_title() ],
 			] );
 			?>

@@ -3,7 +3,75 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'IP_THEME_VERSION', '2.0.0' );
+define( 'IP_THEME_VERSION', '2.1.0' );
+
+/**
+ * Helpers bilingües seguros (Polylang + impactopositivo-core + fallback nativo WP).
+ */
+function ip_t( $text, $lang = null ) {
+	if ( function_exists( 'ip_core_translate' ) ) {
+		return ip_core_translate( $text, $lang );
+	}
+	if ( $lang && function_exists( 'pll_translate_string' ) ) {
+		return pll_translate_string( $text, $lang );
+	}
+	if ( function_exists( 'pll__' ) ) {
+		return pll__( $text );
+	}
+	return __( $text, 'impactopositivo' );
+}
+
+function ip_te( $text ) {
+	echo esc_html( ip_t( $text ) );
+}
+
+function ip_ta( $text ) {
+	echo esc_attr( ip_t( $text ) );
+}
+
+/**
+ * URL de inicio consciente del idioma activo (Polylang).
+ */
+function ip_home_url( $path = '/' ) {
+	if ( '/' === $path && function_exists( 'pll_home_url' ) ) {
+		$pll_home = pll_home_url();
+		if ( $pll_home ) {
+			return $pll_home;
+		}
+	}
+	return home_url( $path );
+}
+
+/**
+ * URL del listado de noticias / blog consciente del idioma activo (Polylang).
+ */
+function ip_blog_url() {
+	$posts_page_id = (int) get_option( 'page_for_posts' );
+	if ( $posts_page_id > 0 ) {
+		if ( function_exists( 'pll_get_post' ) ) {
+			$translated = pll_get_post( $posts_page_id, ip_current_lang() );
+			if ( $translated ) {
+				$posts_page_id = $translated;
+			}
+		}
+		$link = get_permalink( $posts_page_id );
+		if ( $link ) {
+			return $link;
+		}
+	}
+	return trailingslashit( ip_home_url() ) . 'blog/';
+}
+
+/**
+ * URL de archivo de CPT consciente del idioma activo.
+ */
+function ip_archive_url( $post_type, $fallback_slug ) {
+	$link = get_post_type_archive_link( $post_type );
+	if ( $link ) {
+		return $link;
+	}
+	return trailingslashit( ip_home_url() ) . trim( $fallback_slug, '/' ) . '/';
+}
 
 /**
  * Configuración base del tema.
@@ -64,22 +132,25 @@ function ip_theme_enqueue_assets() {
 	}
 
 	wp_localize_script( 'ip-main-js', 'IP_CONFIG', [
-		'ajaxUrl'         => admin_url( 'admin-ajax.php' ),
-		'donationNonce'   => wp_create_nonce( 'ip_donation_nonce' ),
-		'contactNonce'    => wp_create_nonce( 'ip_contact_nonce' ),
-		'lang'            => ip_current_lang(),
-		'suggestedAmounts'=> $amounts,
-		'strings'         => [
-			'submitting'     => __( 'Registrando solicitud…', 'impactopositivo' ),
-			'submitDonation' => __( 'Registrar y continuar con mi aporte', 'impactopositivo' ),
-			'submitContact'  => __( 'Enviar mensaje', 'impactopositivo' ),
-			'networkError'   => __( 'No se pudo conectar con el servidor. Intenta nuevamente.', 'impactopositivo' ),
-			'openGateway'    => __( 'Continuar en pasarela de pago', 'impactopositivo' ),
+		'ajaxUrl'          => admin_url( 'admin-ajax.php' ),
+		'donationNonce'    => wp_create_nonce( 'ip_donation_nonce' ),
+		'contactNonce'     => wp_create_nonce( 'ip_contact_nonce' ),
+		'lang'             => ip_current_lang(),
+		'suggestedAmounts' => $amounts,
+		'strings'          => [
+			'submitting'        => ip_t( 'Registrando solicitud…' ),
+			'submitDonation'    => ip_t( 'Registrar y continuar con mi aporte' ),
+			'submitContact'     => ip_t( 'Enviar mensaje' ),
+			'networkError'      => ip_t( 'No se pudo conectar con el servidor. Intenta nuevamente.' ),
+			'openGateway'       => ip_t( 'Continuar en pasarela de pago' ),
+			'defaultModalTitle' => ip_t( 'Apoyar a Impacto Positivo' ),
+			'defaultDestLabel'  => ip_t( 'Donación general' ),
+			'mapProjectLink'    => ip_t( 'Ver ficha del proyecto' ),
 		],
 	] );
 
 	// Cargar Leaflet exclusivamente en la plantilla que muestra el mapa interactivo, con defer.
-	if ( is_page_template( 'page-nosotros.php' ) || is_page( 'nosotros' ) || is_page( 'about' ) ) {
+	if ( is_page_template( 'page-nosotros.php' ) || is_page( 'nosotros' ) || is_page( 'about' ) || is_page( 'about-us' ) ) {
 		wp_enqueue_style(
 			'leaflet-css',
 			'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
@@ -115,16 +186,19 @@ function ip_opt( $key, $fallback = '' ) {
 }
 
 /**
- * Idioma activo (compatible con Polylang o locale nativo de WordPress).
+ * Idioma activo (compatible con Polylang; nunca marca EN por error en español por locale de WordPress).
  */
 function ip_current_lang() {
+	if ( function_exists( 'ip_core_current_lang' ) ) {
+		return ip_core_current_lang();
+	}
 	if ( function_exists( 'pll_current_language' ) ) {
 		$lang = pll_current_language( 'slug' );
 		if ( $lang ) {
 			return $lang;
 		}
 	}
-	return str_starts_with( get_locale(), 'en' ) ? 'en' : 'es';
+	return 'es';
 }
 
 /**
@@ -156,9 +230,11 @@ function ip_get_language_switcher_items() {
 }
 
 /**
- * Obtiene las 8 líneas de acción ordenadas (desde taxonomía WP o respaldo orientativo).
+ * Obtiene las 8 líneas de acción ordenadas en el idioma activo
+ * (desde taxonomía WP o respaldo orientativo ES/EN si aún no se traducen los términos).
  */
 function ip_get_action_lines() {
+	$lang  = ip_current_lang();
 	$terms = get_terms( [
 		'taxonomy'   => 'linea_accion',
 		'hide_empty' => false,
@@ -173,17 +249,17 @@ function ip_get_action_lines() {
 		return $terms;
 	}
 
-	// Respaldo orientativo si el plugin aún no se activa.
+	// Respaldo orientativo bilingüe (si el plugin no está activo o si aún faltan los términos en inglés en Polylang).
 	$defaults = function_exists( 'ip_core_get_default_action_lines' ) ? ip_core_get_default_action_lines() : [];
 	$items    = [];
 	foreach ( $defaults as $slug => $d ) {
 		$items[] = (object) [
 			'term_id'     => 0,
 			'slug'        => $slug,
-			'name'        => $d['name'],
-			'description' => $d['description'],
+			'name'        => ( 'en' === $lang && ! empty( $d['name_en'] ) ) ? $d['name_en'] : $d['name'],
+			'description' => ( 'en' === $lang && ! empty( $d['description_en'] ) ) ? $d['description_en'] : $d['description'],
 			'count'       => 0,
-			'kicker'      => $d['kicker'],
+			'kicker'      => ( 'en' === $lang && ! empty( $d['kicker_en'] ) ) ? $d['kicker_en'] : $d['kicker'],
 			'accent'      => $d['accent'],
 		];
 	}
@@ -191,38 +267,59 @@ function ip_get_action_lines() {
 }
 
 /**
- * URL de página por plantilla o slug (con traducción automática en Polylang).
+ * URL de página por plantilla o slug (con traducción automática en Polylang para ES y EN).
  */
 function ip_get_page_url( $slug, $template = '' ) {
+	$lang = ip_current_lang();
+
 	if ( $template ) {
-		$pages = get_pages( [
-			'meta_key'   => '_wp_page_template',
-			'meta_value' => $template,
-			'number'     => 1,
-		] );
-		if ( ! empty( $pages ) ) {
-			$pid = $pages[0]->ID;
+		// Buscar primero una página con esta plantilla en el idioma actual; si no existe, buscar en cualquier idioma y traducirla.
+		$query_args = [
+			'post_type'      => 'page',
+			'post_status'    => 'publish',
+			'meta_key'       => '_wp_page_template',
+			'meta_value'     => $template,
+			'posts_per_page' => 1,
+			'fields'         => 'ids',
+		];
+		$page_ids = get_posts( $query_args );
+
+		if ( empty( $page_ids ) && function_exists( 'pll_get_post' ) ) {
+			$query_args['lang'] = '';
+			$page_ids           = get_posts( $query_args );
+		}
+
+		if ( ! empty( $page_ids ) ) {
+			$pid = (int) $page_ids[0];
 			if ( function_exists( 'pll_get_post' ) ) {
-				$translated = pll_get_post( $pid );
+				$translated = pll_get_post( $pid, $lang );
 				if ( $translated ) {
-					$pid = $translated;
+					$pid = (int) $translated;
 				}
 			}
-			return get_permalink( $pid );
+			$link = get_permalink( $pid );
+			if ( $link ) {
+				return $link;
+			}
 		}
 	}
+
 	$page = get_page_by_path( $slug );
 	if ( $page ) {
 		$pid = $page->ID;
 		if ( function_exists( 'pll_get_post' ) ) {
-			$translated = pll_get_post( $pid );
+			$translated = pll_get_post( $pid, $lang );
 			if ( $translated ) {
-				$pid = $translated;
+				$pid = (int) $translated;
 			}
 		}
-		return get_permalink( $pid );
+		$link = get_permalink( $pid );
+		if ( $link ) {
+			return $link;
+		}
 	}
-	return home_url( '/' . trim( $slug, '/' ) . '/' );
+
+	return trailingslashit( ip_home_url() ) . trim( $slug, '/' ) . '/';
 }
 
 /**
@@ -297,7 +394,7 @@ function ip_output_head_meta_and_schema() {
 		echo '<meta name="twitter:image" content="' . esc_url( $og_image ) . '">' . "\n";
 	}
 
-	// Datos estructurados JSON-LD (NGO + WebSite + Article / BreadcrumbList).
+	// Datos estructurados JSON-LD (NGO + WebSite + Article).
 	$same_as = array_values( array_filter( [
 		ip_opt( 'social_linkedin', '' ),
 		ip_opt( 'social_youtube', '' ),
@@ -306,12 +403,13 @@ function ip_output_head_meta_and_schema() {
 		ip_opt( 'social_x', '' ),
 	] ) );
 
-	$graph = [
+	$site_home = ip_home_url();
+	$graph     = [
 		[
 			'@type'       => 'NGO',
 			'@id'         => home_url( '/#organization' ),
 			'name'        => $org_name,
-			'url'         => home_url( '/' ),
+			'url'         => $site_home,
 			'logo'        => $uri . '/assets/img/brand/logo-ip-square-marine.png',
 			'description' => $default_desc,
 			'sameAs'      => $same_as,
@@ -319,7 +417,7 @@ function ip_output_head_meta_and_schema() {
 		[
 			'@type'       => 'WebSite',
 			'@id'         => home_url( '/#website' ),
-			'url'         => home_url( '/' ),
+			'url'         => $site_home,
 			'name'        => $org_name,
 			'inLanguage'  => ( 'en' === ip_current_lang() ) ? 'en' : 'es-EC',
 			'publisher'   => [ '@id' => home_url( '/#organization' ) ],
@@ -328,12 +426,12 @@ function ip_output_head_meta_and_schema() {
 
 	if ( is_singular( 'post' ) ) {
 		$graph[] = [
-			'@type'         => 'Article',
-			'headline'      => get_the_title(),
-			'datePublished' => get_the_date( 'c' ),
-			'dateModified'  => get_the_modified_date( 'c' ),
-			'image'         => $og_image,
-			'publisher'     => [ '@id' => home_url( '/#organization' ) ],
+			'@type'            => 'Article',
+			'headline'         => get_the_title(),
+			'datePublished'    => get_the_date( 'c' ),
+			'dateModified'     => get_the_modified_date( 'c' ),
+			'image'            => $og_image,
+			'publisher'        => [ '@id' => home_url( '/#organization' ) ],
 			'mainEntityOfPage' => $canonical,
 		];
 	}
@@ -367,7 +465,7 @@ function ip_render_breadcrumbs( $trail = [] ) {
 	if ( empty( $trail ) ) {
 		return;
 	}
-	echo '<nav class="ip-breadcrumbs" aria-label="' . esc_attr__( 'Ruta de navegación', 'impactopositivo' ) . '">';
+	echo '<nav class="ip-breadcrumbs" aria-label="' . esc_attr( ip_t( 'Ruta de navegación' ) ) . '">';
 	echo '<ol itemscope itemtype="https://schema.org/BreadcrumbList">';
 	$pos   = 1;
 	$total = count( $trail );
@@ -388,11 +486,68 @@ function ip_render_breadcrumbs( $trail = [] ) {
 }
 
 /**
- * Proyectos de demostración locales (conservados como contenido demo editable al migrar,
- * sin URLs externas de Unsplash y reasignados a las 8 líneas oficiales).
+ * Proyectos de demostración locales en ES y EN (conservados como muestra editable al migrar).
  */
 function ip_get_demo_projects() {
-	$demo_img = get_template_directory_uri() . '/assets/img/demo/';
+	$demo_img     = get_template_directory_uri() . '/assets/img/demo/';
+	$projects_url = ip_archive_url( 'proyecto', 'proyectos' );
+
+	if ( 'en' === ip_current_lang() ) {
+		return [
+			[
+				'id'        => 0,
+				'titulo'    => 'School Gardens & Community Nutrition in Monte Sinaí',
+				'ubicacion' => 'Guayaquil, Guayas',
+				'lat'       => -2.1125,
+				'lng'       => -79.9920,
+				'lineas'    => [ 'medio-ambiente-resiliencia', 'educacion-desarrollo-capacidades', 'salud-bienestar' ],
+				'tags'      => [ 'Environment and Community Resilience', 'Education and Capacity Building' ],
+				'modalidad' => 'crowdfunding',
+				'estado'    => 'recaudacion',
+				'extracto'  => 'Implementation of 4 agroecological school gardens to strengthen healthy nutrition and environmental education. [Demo project]',
+				'recaudado' => 1850,
+				'meta'      => 2500,
+				'aliado'    => '',
+				'img'       => $demo_img . 'proyecto-huertos.jpg',
+				'url'       => $projects_url,
+			],
+			[
+				'id'        => 0,
+				'titulo'    => 'Solidarity Textile Workshop for Women Heads of Household',
+				'ubicacion' => 'Durán, Guayas',
+				'lat'       => -2.1730,
+				'lng'       => -79.8325,
+				'lineas'    => [ 'desarrollo-economico-solidario', 'genero-diversidad' ],
+				'tags'      => [ 'Economic Development and Solidarity Economy', 'Gender and Diversity' ],
+				'modalidad' => 'crowdfunding',
+				'estado'    => 'recaudacion',
+				'extracto'  => 'Provision of industrial sewing machines and cooperative management training for women entrepreneurs. [Demo project]',
+				'recaudado' => 2400,
+				'meta'      => 4000,
+				'aliado'    => '',
+				'img'       => $demo_img . 'proyecto-textil.jpg',
+				'url'       => $projects_url,
+			],
+			[
+				'id'        => 0,
+				'titulo'    => 'Preventive Children’s Vision & Dental Health Brigades',
+				'ubicacion' => 'Posorja, Guayas',
+				'lat'       => -2.7105,
+				'lng'       => -80.2450,
+				'lineas'    => [ 'salud-bienestar', 'derechos-inclusion-proteccion' ],
+				'tags'      => [ 'Health and Well-being', 'Rights, Inclusion and Protection' ],
+				'modalidad' => 'institucional',
+				'estado'    => 'ejecutado',
+				'extracto'  => 'Preventive care and corrective eyeglasses provided with volunteer health professionals in rural schools. [Demo project]',
+				'recaudado' => 0,
+				'meta'      => 0,
+				'aliado'    => 'Institutional funds + professional volunteers [Demo]',
+				'img'       => $demo_img . 'proyecto-salud.jpg',
+				'url'       => $projects_url,
+			],
+		];
+	}
+
 	return [
 		[
 			'id'        => 0,
@@ -409,7 +564,7 @@ function ip_get_demo_projects() {
 			'meta'      => 2500,
 			'aliado'    => '',
 			'img'       => $demo_img . 'proyecto-huertos.jpg',
-			'url'       => get_post_type_archive_link( 'proyecto' ) ?: home_url( '/proyectos/' ),
+			'url'       => $projects_url,
 		],
 		[
 			'id'        => 0,
@@ -426,7 +581,7 @@ function ip_get_demo_projects() {
 			'meta'      => 4000,
 			'aliado'    => '',
 			'img'       => $demo_img . 'proyecto-textil.jpg',
-			'url'       => get_post_type_archive_link( 'proyecto' ) ?: home_url( '/proyectos/' ),
+			'url'       => $projects_url,
 		],
 		[
 			'id'        => 0,
@@ -443,31 +598,31 @@ function ip_get_demo_projects() {
 			'meta'      => 0,
 			'aliado'    => 'Fondos institucionales + voluntariado profesional [Demo]',
 			'img'       => $demo_img . 'proyecto-salud.jpg',
-			'url'       => get_post_type_archive_link( 'proyecto' ) ?: home_url( '/proyectos/' ),
+			'url'       => $projects_url,
 		],
 	];
 }
 
 /**
- * Etiquetas legibles de estado y modalidad de proyecto.
+ * Etiquetas legibles de estado y modalidad de proyecto (bilingües).
  */
 function ip_project_status_label( $status ) {
 	$map = [
-		'planificacion' => __( 'En planificación', 'impactopositivo' ),
-		'recaudacion'   => __( 'En recaudación', 'impactopositivo' ),
-		'ejecucion'     => __( 'En ejecución', 'impactopositivo' ),
-		'ejecutado'     => __( 'Ejecutado', 'impactopositivo' ),
-		'pausado'       => __( 'Pausado', 'impactopositivo' ),
+		'planificacion' => ip_t( 'En planificación' ),
+		'recaudacion'   => ip_t( 'En recaudación' ),
+		'ejecucion'     => ip_t( 'En ejecución' ),
+		'ejecutado'     => ip_t( 'Ejecutado' ),
+		'pausado'       => ip_t( 'Pausado' ),
 	];
-	return $map[ $status ] ?? __( 'En ejecución', 'impactopositivo' );
+	return $map[ $status ] ?? ip_t( 'En ejecución' );
 }
 
 function ip_project_modality_label( $mod ) {
 	$map = [
-		'crowdfunding'  => __( 'Recaudación comunitaria', 'impactopositivo' ),
-		'institucional' => __( 'Fondos propios', 'impactopositivo' ),
-		'cooperacion'   => __( 'Cooperación externa', 'impactopositivo' ),
-		'mixto'         => __( 'Financiamiento mixto', 'impactopositivo' ),
+		'crowdfunding'  => ip_t( 'Recaudación comunitaria' ),
+		'institucional' => ip_t( 'Fondos propios' ),
+		'cooperacion'   => ip_t( 'Cooperación externa' ),
+		'mixto'         => ip_t( 'Financiamiento mixto' ),
 	];
-	return $map[ $mod ] ?? __( 'Proyecto institucional', 'impactopositivo' );
+	return $map[ $mod ] ?? ip_t( 'Proyecto institucional' );
 }
