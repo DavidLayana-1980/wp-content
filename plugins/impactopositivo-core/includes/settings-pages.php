@@ -1,12 +1,13 @@
 <?php
-if ( ! defined( 'ABSPATH' ) ) {
+if (! defined('ABSPATH')) {
 	exit;
 }
 
 /**
  * Valores predeterminados editables desde WordPress.
  */
-function ip_core_get_default_options() {
+function ip_core_get_default_options()
+{
 	return [
 		// Identidad y contacto.
 		'org_name'            => 'Asociación Impacto Positivo',
@@ -73,42 +74,60 @@ function ip_core_get_default_options() {
  * Lista blanca explícita de opciones textuales traducibles en Polylang.
  * Nunca se traducen claves técnicas (orden de bloques, montos, URLs, correos o selectores).
  */
-function ip_core_get_translatable_option_keys() {
+function ip_core_get_translatable_option_keys()
+{
 	return [
-		'org_name', 'org_city', 'legal_registry', 'footer_summary',
-		'hero_kicker', 'hero_title', 'hero_subtitle', 'hero_cta_primary', 'hero_cta_secondary',
-		'step_1_title', 'step_1_desc', 'step_2_title', 'step_2_desc', 'step_3_title', 'step_3_desc',
-		'nosotros_intro', 'mision_draft', 'vision_draft', 'valores_draft',
-		'donate_bank_info', 'donate_fee_note',
+		'org_name',
+		'org_city',
+		'legal_registry',
+		'footer_summary',
+		'hero_kicker',
+		'hero_title',
+		'hero_subtitle',
+		'hero_cta_primary',
+		'hero_cta_secondary',
+		'step_1_title',
+		'step_1_desc',
+		'step_2_title',
+		'step_2_desc',
+		'step_3_title',
+		'step_3_desc',
+		'nosotros_intro',
+		'mision_draft',
+		'vision_draft',
+		'valores_draft',
+		'donate_bank_info',
+		'donate_fee_note',
 	];
 }
 
-function ip_core_get_option( $key, $default = '' ) {
+function ip_core_get_option($key, $default = '')
+{
 	$defaults = ip_core_get_default_options();
-	$saved    = get_option( 'ip_site_options', [] );
-	$val      = isset( $saved[ $key ] ) && '' !== $saved[ $key ] ? $saved[ $key ] : ( $defaults[ $key ] ?? $default );
+	$saved    = get_option('ip_site_options', []);
+	$val      = isset($saved[$key]) && '' !== $saved[$key] ? $saved[$key] : ($defaults[$key] ?? $default);
 
-	if ( ! is_string( $val ) || '' === $val ) {
+	if (! is_string($val) || '' === $val) {
 		return $val;
 	}
 
 	// Solo pasar por Polylang las opciones textuales declaradas como traducibles.
-	if ( in_array( $key, ip_core_get_translatable_option_keys(), true ) ) {
-		$active_lang = function_exists( 'ip_core_current_lang' ) ? ip_core_current_lang() : 'es';
+	if (in_array($key, ip_core_get_translatable_option_keys(), true)) {
+		$active_lang = function_exists('ip_core_current_lang') ? ip_core_current_lang() : 'es';
 
-		if ( function_exists( 'pll__' ) ) {
-			$translated = pll__( $val );
-			if ( is_string( $translated ) && '' !== $translated && $translated !== $val ) {
+		if (function_exists('pll__')) {
+			$translated = pll__($val);
+			if (is_string($translated) && '' !== $translated && $translated !== $val) {
 				return $translated;
 			}
 		}
 
 		// Si estamos en inglés y el valor sigue siendo el predeterminado sin traducción guardada en Polylang,
 		// servir el texto base en inglés para evitar textos duros en español en /en/.
-		if ( 'en' === $active_lang && function_exists( 'ip_core_get_default_options_en' ) ) {
+		if ('en' === $active_lang && function_exists('ip_core_get_default_options_en')) {
 			$defaults_en = ip_core_get_default_options_en();
-			if ( isset( $defaults_en[ $key ] ) && isset( $defaults[ $key ] ) && $val === $defaults[ $key ] ) {
-				return $defaults_en[ $key ];
+			if (isset($defaults_en[$key]) && isset($defaults[$key]) && $val === $defaults[$key]) {
+				return $defaults_en[$key];
 			}
 		}
 	}
@@ -119,29 +138,31 @@ function ip_core_get_option( $key, $default = '' ) {
 /**
  * Registra las cadenas configurables en Polylang para traducir ES/EN desde el panel.
  */
-function ip_core_register_polylang_strings() {
-	if ( ! function_exists( 'pll_register_string' ) ) {
+function ip_core_register_polylang_strings()
+{
+	if (! function_exists('pll_register_string')) {
 		return;
 	}
 	$translatable = ip_core_get_translatable_option_keys();
-	$saved        = get_option( 'ip_site_options', [] );
+	$saved        = get_option('ip_site_options', []);
 	$defaults     = ip_core_get_default_options();
-	foreach ( $translatable as $key ) {
-		$val = ( isset( $saved[ $key ] ) && '' !== $saved[ $key ] ) ? $saved[ $key ] : ( $defaults[ $key ] ?? '' );
-		if ( '' !== $val ) {
-			pll_register_string( 'ip_' . $key, $val, 'Impacto Positivo', strlen( $val ) > 90 );
+	foreach ($translatable as $key) {
+		$val = (isset($saved[$key]) && '' !== $saved[$key]) ? $saved[$key] : ($defaults[$key] ?? '');
+		if ('' !== $val) {
+			pll_register_string('ip_' . $key, $val, 'Impacto Positivo', strlen($val) > 90);
 		}
 	}
 }
-add_action( 'init', 'ip_core_register_polylang_strings', 20 );
+add_action('init', 'ip_core_register_polylang_strings', 20);
 
 /**
  * Menú de administración «Impacto Positivo» en WordPress.
  */
-function ip_core_register_admin_menu() {
+function ip_core_register_admin_menu()
+{
 	add_menu_page(
-		__( 'Impacto Positivo', 'impactopositivo' ),
-		__( 'Impacto Positivo', 'impactopositivo' ),
+		__('Impacto Positivo', 'impactopositivo'),
+		__('Impacto Positivo', 'impactopositivo'),
 		'manage_options',
 		'ip-settings',
 		'ip_core_render_settings_page',
@@ -149,51 +170,54 @@ function ip_core_register_admin_menu() {
 		25
 	);
 }
-add_action( 'admin_menu', 'ip_core_register_admin_menu' );
+add_action('admin_menu', 'ip_core_register_admin_menu');
 
-function ip_core_register_settings() {
-	register_setting( 'ip_settings_group', 'ip_site_options', 'ip_core_sanitize_options' );
+function ip_core_register_settings()
+{
+	register_setting('ip_settings_group', 'ip_site_options', 'ip_core_sanitize_options');
 }
-add_action( 'admin_init', 'ip_core_register_settings' );
+add_action('admin_init', 'ip_core_register_settings');
 
-function ip_core_sanitize_options( $input ) {
+function ip_core_sanitize_options($input)
+{
 	$defaults = ip_core_get_default_options();
 	$clean    = [];
-	foreach ( $defaults as $key => $default ) {
-		if ( str_starts_with( $key, 'show_' ) ) {
-			$clean[ $key ] = ! empty( $input[ $key ] ) ? '1' : '0';
-		} elseif ( str_starts_with( $key, 'social_' ) || str_ends_with( $key, '_url' ) ) {
-			$clean[ $key ] = isset( $input[ $key ] ) ? esc_url_raw( $input[ $key ] ) : '';
-		} elseif ( 'contact_email' === $key ) {
-			$clean[ $key ] = isset( $input[ $key ] ) ? sanitize_email( $input[ $key ] ) : '';
-		} elseif ( in_array( $key, [ 'footer_summary', 'hero_subtitle', 'step_1_desc', 'step_2_desc', 'step_3_desc', 'nosotros_intro', 'mision_draft', 'vision_draft', 'valores_draft', 'donate_bank_info', 'donate_fee_note' ], true ) ) {
-			$clean[ $key ] = isset( $input[ $key ] ) ? sanitize_textarea_field( $input[ $key ] ) : '';
+	foreach ($defaults as $key => $default) {
+		if (str_starts_with($key, 'show_')) {
+			$clean[$key] = ! empty($input[$key]) ? '1' : '0';
+		} elseif (str_starts_with($key, 'social_') || str_ends_with($key, '_url')) {
+			$clean[$key] = isset($input[$key]) ? esc_url_raw($input[$key]) : '';
+		} elseif ('contact_email' === $key) {
+			$clean[$key] = isset($input[$key]) ? sanitize_email($input[$key]) : '';
+		} elseif (in_array($key, ['footer_summary', 'hero_subtitle', 'step_1_desc', 'step_2_desc', 'step_3_desc', 'nosotros_intro', 'mision_draft', 'vision_draft', 'valores_draft', 'donate_bank_info', 'donate_fee_note'], true)) {
+			$clean[$key] = isset($input[$key]) ? sanitize_textarea_field($input[$key]) : '';
 		} else {
-			$clean[ $key ] = isset( $input[ $key ] ) ? sanitize_text_field( $input[ $key ] ) : '';
+			$clean[$key] = isset($input[$key]) ? sanitize_text_field($input[$key]) : '';
 		}
 	}
 	return $clean;
 }
 
-function ip_core_render_settings_page() {
-	if ( ! current_user_can( 'manage_options' ) ) {
+function ip_core_render_settings_page()
+{
+	if (! current_user_can('manage_options')) {
 		return;
 	}
-	$opts = wp_parse_args( get_option( 'ip_site_options', [] ), ip_core_get_default_options() );
-	?>
+	$opts = wp_parse_args(get_option('ip_site_options', []), ip_core_get_default_options());
+?>
 	<div class="wrap">
-		<h1><?php esc_html_e( 'Panel de Configuración — Asociación Impacto Positivo', 'impactopositivo' ); ?></h1>
-		<p><?php esc_html_e( 'Administra desde aquí la portada, textos institucionales, redes sociales, donaciones y almacenamiento externo sin editar código. Con Polylang activo, todos los textos aparecerán también en Idiomas → Traducciones de cadenas.', 'impactopositivo' ); ?></p>
+		<h1><?php esc_html_e('Panel de Configuración — Asociación Impacto Positivo', 'impactopositivo'); ?></h1>
+		<p><?php esc_html_e('Administra desde aquí la portada, textos institucionales, redes sociales, donaciones y almacenamiento externo sin editar código. Con Polylang activo, todos los textos aparecerán también en Idiomas → Traducciones de cadenas.', 'impactopositivo'); ?></p>
 
 		<form method="post" action="options.php">
-			<?php settings_fields( 'ip_settings_group' ); ?>
+			<?php settings_fields('ip_settings_group'); ?>
 
 			<h2>1. Portada: orden, visibilidad y textos principales</h2>
 			<table class="form-table" role="presentation">
 				<tr>
 					<th><label for="home_sections_order">Orden de secciones</label></th>
 					<td>
-						<input type="text" class="large-text" id="home_sections_order" name="ip_site_options[home_sections_order]" value="<?php echo esc_attr( $opts['home_sections_order'] ); ?>">
+						<input type="text" class="large-text" id="home_sections_order" name="ip_site_options[home_sections_order]" value="<?php echo esc_attr($opts['home_sections_order']); ?>">
 						<p class="description">Claves válidas separadas por coma: <code>hero,lineas,proyectos,transparencia,apadrinamiento,noticias,cierre</code></p>
 					</td>
 				</tr>
@@ -210,77 +234,162 @@ function ip_core_render_settings_page() {
 							'show_noticias'       => 'Noticias y crónicas',
 							'show_cierre'         => 'Cierre de alianzas / voluntariado / donación',
 						];
-						foreach ( $toggles as $k => $label ) : ?>
+						foreach ($toggles as $k => $label) : ?>
 							<label style="display:block;margin-bottom:6px;">
-								<input type="checkbox" name="ip_site_options[<?php echo esc_attr( $k ); ?>]" value="1" <?php checked( $opts[ $k ], '1' ); ?>>
-								<?php echo esc_html( $label ); ?>
+								<input type="checkbox" name="ip_site_options[<?php echo esc_attr($k); ?>]" value="1" <?php checked($opts[$k], '1'); ?>>
+								<?php echo esc_html($label); ?>
 							</label>
 						<?php endforeach; ?>
 					</td>
 				</tr>
-				<tr><th><label for="hero_kicker">Sobretítulo Hero</label></th><td><input type="text" class="regular-text" id="hero_kicker" name="ip_site_options[hero_kicker]" value="<?php echo esc_attr( $opts['hero_kicker'] ); ?>"></td></tr>
-				<tr><th><label for="hero_title">Titular Hero</label></th><td><input type="text" class="large-text" id="hero_title" name="ip_site_options[hero_title]" value="<?php echo esc_attr( $opts['hero_title'] ); ?>"></td></tr>
-				<tr><th><label for="hero_subtitle">Subtítulo Hero</label></th><td><textarea class="large-text" rows="3" id="hero_subtitle" name="ip_site_options[hero_subtitle]"><?php echo esc_textarea( $opts['hero_subtitle'] ); ?></textarea></td></tr>
-				<tr><th><label for="hero_image_url">URL fotografía principal Hero</label></th><td><input type="url" class="large-text" id="hero_image_url" name="ip_site_options[hero_image_url]" value="<?php echo esc_url( $opts['hero_image_url'] ); ?>" placeholder="Dejar vacío para usar la imagen local del tema"></td></tr>
-				<tr><th><label for="hero_cta_primary">Botón principal Hero</label></th><td><input type="text" class="regular-text" id="hero_cta_primary" name="ip_site_options[hero_cta_primary]" value="<?php echo esc_attr( $opts['hero_cta_primary'] ); ?>"></td></tr>
-				<tr><th><label for="hero_cta_secondary">Botón secundario Hero</label></th><td><input type="text" class="regular-text" id="hero_cta_secondary" name="ip_site_options[hero_cta_secondary]" value="<?php echo esc_attr( $opts['hero_cta_secondary'] ); ?>"></td></tr>
+				<tr>
+					<th><label for="hero_kicker">Sobretítulo Hero</label></th>
+					<td><input type="text" class="regular-text" id="hero_kicker" name="ip_site_options[hero_kicker]" value="<?php echo esc_attr($opts['hero_kicker']); ?>"></td>
+				</tr>
+				<tr>
+					<th><label for="hero_title">Titular Hero</label></th>
+					<td><input type="text" class="large-text" id="hero_title" name="ip_site_options[hero_title]" value="<?php echo esc_attr($opts['hero_title']); ?>"></td>
+				</tr>
+				<tr>
+					<th><label for="hero_subtitle">Subtítulo Hero</label></th>
+					<td><textarea class="large-text" rows="3" id="hero_subtitle" name="ip_site_options[hero_subtitle]"><?php echo esc_textarea($opts['hero_subtitle']); ?></textarea></td>
+				</tr>
+				<tr>
+					<th><label for="hero_image_url">URL fotografía principal Hero</label></th>
+					<td><input type="url" class="large-text" id="hero_image_url" name="ip_site_options[hero_image_url]" value="<?php echo esc_url($opts['hero_image_url']); ?>" placeholder="Dejar vacío para usar la imagen local del tema"></td>
+				</tr>
+				<tr>
+					<th><label for="hero_cta_primary">Botón principal Hero</label></th>
+					<td><input type="text" class="regular-text" id="hero_cta_primary" name="ip_site_options[hero_cta_primary]" value="<?php echo esc_attr($opts['hero_cta_primary']); ?>"></td>
+				</tr>
+				<tr>
+					<th><label for="hero_cta_secondary">Botón secundario Hero</label></th>
+					<td><input type="text" class="regular-text" id="hero_cta_secondary" name="ip_site_options[hero_cta_secondary]" value="<?php echo esc_attr($opts['hero_cta_secondary']); ?>"></td>
+				</tr>
 			</table>
 
 			<h2>2. Nosotros: Misión, Visión y Valores</h2>
 			<table class="form-table" role="presentation">
-				<tr><th><label for="nosotros_intro">Introducción institucional</label></th><td><textarea class="large-text" rows="3" id="nosotros_intro" name="ip_site_options[nosotros_intro]"><?php echo esc_textarea( $opts['nosotros_intro'] ); ?></textarea></td></tr>
-				<tr><th><label for="mision_draft">Misión</label></th><td><textarea class="large-text" rows="3" id="mision_draft" name="ip_site_options[mision_draft]"><?php echo esc_textarea( $opts['mision_draft'] ); ?></textarea></td></tr>
-				<tr><th><label for="vision_draft">Visión</label></th><td><textarea class="large-text" rows="3" id="vision_draft" name="ip_site_options[vision_draft]"><?php echo esc_textarea( $opts['vision_draft'] ); ?></textarea></td></tr>
-				<tr><th><label for="valores_draft">Valores (una línea: Título | Descripción)</label></th><td><textarea class="large-text" rows="6" id="valores_draft" name="ip_site_options[valores_draft]"><?php echo esc_textarea( $opts['valores_draft'] ); ?></textarea></td></tr>
+				<tr>
+					<th><label for="nosotros_intro">Introducción institucional</label></th>
+					<td><textarea class="large-text" rows="3" id="nosotros_intro" name="ip_site_options[nosotros_intro]"><?php echo esc_textarea($opts['nosotros_intro']); ?></textarea></td>
+				</tr>
+				<tr>
+					<th><label for="mision_draft">Misión</label></th>
+					<td><textarea class="large-text" rows="3" id="mision_draft" name="ip_site_options[mision_draft]"><?php echo esc_textarea($opts['mision_draft']); ?></textarea></td>
+				</tr>
+				<tr>
+					<th><label for="vision_draft">Visión</label></th>
+					<td><textarea class="large-text" rows="3" id="vision_draft" name="ip_site_options[vision_draft]"><?php echo esc_textarea($opts['vision_draft']); ?></textarea></td>
+				</tr>
+				<tr>
+					<th><label for="valores_draft">Valores (una línea: Título | Descripción)</label></th>
+					<td><textarea class="large-text" rows="6" id="valores_draft" name="ip_site_options[valores_draft]"><?php echo esc_textarea($opts['valores_draft']); ?></textarea></td>
+				</tr>
 			</table>
 
 			<h2>3. Identidad, Contacto, Pie de Página y Redes Sociales</h2>
 			<table class="form-table" role="presentation">
-				<tr><th><label for="org_name">Nombre de la organización</label></th><td><input type="text" class="regular-text" id="org_name" name="ip_site_options[org_name]" value="<?php echo esc_attr( $opts['org_name'] ); ?>"></td></tr>
-				<tr><th><label for="org_city">Ciudad / País</label></th><td><input type="text" class="regular-text" id="org_city" name="ip_site_options[org_city]" value="<?php echo esc_attr( $opts['org_city'] ); ?>"></td></tr>
-				<tr><th><label for="contact_email">Correo oficial</label></th><td><input type="email" class="regular-text" id="contact_email" name="ip_site_options[contact_email]" value="<?php echo esc_attr( $opts['contact_email'] ); ?>" placeholder="contacto@impactopositivoecuador.com"></td></tr>
-				<tr><th><label for="contact_phone">Teléfono / WhatsApp institucional (opcional)</label></th><td><input type="text" class="regular-text" id="contact_phone" name="ip_site_options[contact_phone]" value="<?php echo esc_attr( $opts['contact_phone'] ); ?>"></td></tr>
-				<tr><th><label for="contact_address">Dirección física (opcional)</label></th><td><input type="text" class="large-text" id="contact_address" name="ip_site_options[contact_address]" value="<?php echo esc_attr( $opts['contact_address'] ); ?>"></td></tr>
-				<tr><th><label for="legal_registry">Registro legal / RUC (para Transparencia)</label></th><td><input type="text" class="large-text" id="legal_registry" name="ip_site_options[legal_registry]" value="<?php echo esc_attr( $opts['legal_registry'] ); ?>"></td></tr>
-				<tr><th><label for="footer_summary">Descripción breve en pie de página</label></th><td><textarea class="large-text" rows="2" id="footer_summary" name="ip_site_options[footer_summary]"><?php echo esc_textarea( $opts['footer_summary'] ); ?></textarea></td></tr>
-				<tr><th><label for="social_linkedin">LinkedIn (URL completa)</label></th><td><input type="url" class="large-text" id="social_linkedin" name="ip_site_options[social_linkedin]" value="<?php echo esc_url( $opts['social_linkedin'] ); ?>"></td></tr>
-				<tr><th><label for="social_youtube">YouTube (URL completa)</label></th><td><input type="url" class="large-text" id="social_youtube" name="ip_site_options[social_youtube]" value="<?php echo esc_url( $opts['social_youtube'] ); ?>"></td></tr>
-				<tr><th><label for="social_instagram">Instagram (URL completa)</label></th><td><input type="url" class="large-text" id="social_instagram" name="ip_site_options[social_instagram]" value="<?php echo esc_url( $opts['social_instagram'] ); ?>"></td></tr>
-				<tr><th><label for="social_facebook">Facebook (URL completa)</label></th><td><input type="url" class="large-text" id="social_facebook" name="ip_site_options[social_facebook]" value="<?php echo esc_url( $opts['social_facebook'] ); ?>"></td></tr>
-				<tr><th><label for="social_x">X / Twitter (opcional)</label></th><td><input type="url" class="large-text" id="social_x" name="ip_site_options[social_x]" value="<?php echo esc_url( $opts['social_x'] ); ?>"></td></tr>
+				<tr>
+					<th><label for="org_name">Nombre de la organización</label></th>
+					<td><input type="text" class="regular-text" id="org_name" name="ip_site_options[org_name]" value="<?php echo esc_attr($opts['org_name']); ?>"></td>
+				</tr>
+				<tr>
+					<th><label for="org_city">Ciudad / País</label></th>
+					<td><input type="text" class="regular-text" id="org_city" name="ip_site_options[org_city]" value="<?php echo esc_attr($opts['org_city']); ?>"></td>
+				</tr>
+				<tr>
+					<th><label for="contact_email">Correo oficial</label></th>
+					<td><input type="email" class="regular-text" id="contact_email" name="ip_site_options[contact_email]" value="<?php echo esc_attr($opts['contact_email']); ?>" placeholder="contacto@impactopositivoecuador.com"></td>
+				</tr>
+				<tr>
+					<th><label for="contact_phone">Teléfono / WhatsApp institucional (opcional)</label></th>
+					<td><input type="text" class="regular-text" id="contact_phone" name="ip_site_options[contact_phone]" value="<?php echo esc_attr($opts['contact_phone']); ?>"></td>
+				</tr>
+				<tr>
+					<th><label for="contact_address">Dirección física (opcional)</label></th>
+					<td><input type="text" class="large-text" id="contact_address" name="ip_site_options[contact_address]" value="<?php echo esc_attr($opts['contact_address']); ?>"></td>
+				</tr>
+				<tr>
+					<th><label for="legal_registry">Registro legal / RUC (para Transparencia)</label></th>
+					<td><input type="text" class="large-text" id="legal_registry" name="ip_site_options[legal_registry]" value="<?php echo esc_attr($opts['legal_registry']); ?>"></td>
+				</tr>
+				<tr>
+					<th><label for="footer_summary">Descripción breve en pie de página</label></th>
+					<td><textarea class="large-text" rows="2" id="footer_summary" name="ip_site_options[footer_summary]"><?php echo esc_textarea($opts['footer_summary']); ?></textarea></td>
+				</tr>
+				<tr>
+					<th><label for="social_linkedin">LinkedIn (URL completa)</label></th>
+					<td><input type="url" class="large-text" id="social_linkedin" name="ip_site_options[social_linkedin]" value="<?php echo esc_url($opts['social_linkedin']); ?>"></td>
+				</tr>
+				<tr>
+					<th><label for="social_youtube">YouTube (URL completa)</label></th>
+					<td><input type="url" class="large-text" id="social_youtube" name="ip_site_options[social_youtube]" value="<?php echo esc_url($opts['social_youtube']); ?>"></td>
+				</tr>
+				<tr>
+					<th><label for="social_instagram">Instagram (URL completa)</label></th>
+					<td><input type="url" class="large-text" id="social_instagram" name="ip_site_options[social_instagram]" value="<?php echo esc_url($opts['social_instagram']); ?>"></td>
+				</tr>
+				<tr>
+					<th><label for="social_facebook">Facebook (URL completa)</label></th>
+					<td><input type="url" class="large-text" id="social_facebook" name="ip_site_options[social_facebook]" value="<?php echo esc_url($opts['social_facebook']); ?>"></td>
+				</tr>
+				<tr>
+					<th><label for="social_x">X / Twitter (opcional)</label></th>
+					<td><input type="url" class="large-text" id="social_x" name="ip_site_options[social_x]" value="<?php echo esc_url($opts['social_x']); ?>"></td>
+				</tr>
 			</table>
 
 			<h2>4. Donaciones, Pasarelas y Almacenamiento Externo / CDN</h2>
 			<table class="form-table" role="presentation">
-				<tr><th><label for="donate_amounts">Montos sugeridos (USD, separados por coma)</label></th><td><input type="text" class="regular-text" id="donate_amounts" name="ip_site_options[donate_amounts]" value="<?php echo esc_attr( $opts['donate_amounts'] ); ?>"></td></tr>
-				<tr><th><label for="donate_bank_info">Datos para transferencia bancaria Ecuador</label></th><td><textarea class="large-text" rows="3" id="donate_bank_info" name="ip_site_options[donate_bank_info]"><?php echo esc_textarea( $opts['donate_bank_info'] ); ?></textarea></td></tr>
-				<tr><th><label for="donate_fee_note">Nota informativa sobre comisiones y transparencia</label></th><td><textarea class="large-text" rows="2" id="donate_fee_note" name="ip_site_options[donate_fee_note]"><?php echo esc_textarea( $opts['donate_fee_note'] ); ?></textarea></td></tr>
+				<tr>
+					<th><label for="donate_amounts">Montos sugeridos (USD, separados por coma)</label></th>
+					<td><input type="text" class="regular-text" id="donate_amounts" name="ip_site_options[donate_amounts]" value="<?php echo esc_attr($opts['donate_amounts']); ?>"></td>
+				</tr>
+				<tr>
+					<th><label for="donate_bank_info">Datos para transferencia bancaria Ecuador</label></th>
+					<td><textarea class="large-text" rows="3" id="donate_bank_info" name="ip_site_options[donate_bank_info]"><?php echo esc_textarea($opts['donate_bank_info']); ?></textarea></td>
+				</tr>
+				<tr>
+					<th><label for="donate_fee_note">Nota informativa sobre comisiones y transparencia</label></th>
+					<td><textarea class="large-text" rows="2" id="donate_fee_note" name="ip_site_options[donate_fee_note]"><?php echo esc_textarea($opts['donate_fee_note']); ?></textarea></td>
+				</tr>
 				<tr>
 					<th><label for="gateway_local_provider">Pasarela local Ecuador</label></th>
 					<td>
 						<select id="gateway_local_provider" name="ip_site_options[gateway_local_provider]">
-							<option value="pendiente" <?php selected( $opts['gateway_local_provider'], 'pendiente' ); ?>>Pendiente de definir / activar</option>
-							<option value="payphone" <?php selected( $opts['gateway_local_provider'], 'payphone' ); ?>>PayPhone</option>
-							<option value="datafast" <?php selected( $opts['gateway_local_provider'], 'datafast' ); ?>>Datafast</option>
-							<option value="kushki" <?php selected( $opts['gateway_local_provider'], 'kushki' ); ?>>Kushki</option>
-							<option value="placetopay" <?php selected( $opts['gateway_local_provider'], 'placetopay' ); ?>>PlacetoPay</option>
+							<option value="pendiente" <?php selected($opts['gateway_local_provider'], 'pendiente'); ?>>Pendiente de definir / activar</option>
+							<option value="payphone" <?php selected($opts['gateway_local_provider'], 'payphone'); ?>>PayPhone</option>
+							<option value="datafast" <?php selected($opts['gateway_local_provider'], 'datafast'); ?>>Datafast</option>
+							<option value="kushki" <?php selected($opts['gateway_local_provider'], 'kushki'); ?>>Kushki</option>
+							<option value="placetopay" <?php selected($opts['gateway_local_provider'], 'placetopay'); ?>>PlacetoPay</option>
 						</select>
-						<input type="url" class="regular-text" name="ip_site_options[gateway_local_url]" value="<?php echo esc_url( $opts['gateway_local_url'] ); ?>" placeholder="URL de enlace de pago o checkout (cuando esté activo)">
+						<input type="url" class="regular-text" name="ip_site_options[gateway_local_url]" value="<?php echo esc_url($opts['gateway_local_url']); ?>" placeholder="URL de enlace de pago o checkout (cuando esté activo)">
 					</td>
 				</tr>
 				<tr>
 					<th><label for="gateway_intl_provider">Pasarela internacional</label></th>
 					<td>
 						<select id="gateway_intl_provider" name="ip_site_options[gateway_intl_provider]">
-							<option value="pendiente" <?php selected( $opts['gateway_intl_provider'], 'pendiente' ); ?>>Pendiente de definir / activar</option>
-							<option value="paypal" <?php selected( $opts['gateway_intl_provider'], 'paypal' ); ?>>PayPal</option>
-							<option value="stripe" <?php selected( $opts['gateway_intl_provider'], 'stripe' ); ?>>Stripe (vía aliado fiscal)</option>
-							<option value="wise" <?php selected( $opts['gateway_intl_provider'], 'wise' ); ?>>Transferencia internacional / Wise</option>
+							<option value="pendiente" <?php selected($opts['gateway_intl_provider'], 'pendiente'); ?>>Pendiente de definir / activar</option>
+							<option value="paypal" <?php selected($opts['gateway_intl_provider'], 'paypal'); ?>>PayPal</option>
+							<option value="stripe" <?php selected($opts['gateway_intl_provider'], 'stripe'); ?>>Stripe (vía aliado fiscal)</option>
+							<option value="wise" <?php selected($opts['gateway_intl_provider'], 'wise'); ?>>Transferencia internacional / Wise</option>
 						</select>
-						<input type="url" class="regular-text" name="ip_site_options[gateway_intl_url]" value="<?php echo esc_url( $opts['gateway_intl_url'] ); ?>" placeholder="URL de enlace de donación internacional">
+						<input type="url" class="regular-text" name="ip_site_options[gateway_intl_url]" value="<?php echo esc_url($opts['gateway_intl_url']); ?>" placeholder="URL de enlace de donación internacional">
 					</td>
 				</tr>
 				<tr>
 					<th><label for="cdn_base_url">URL base de Almacenamiento Externo / CDN (opcional)</label></th>
 					<td>
-						<input type="url" class="large-text" id="cdn_base_url" name="ip_site_options[cdn_base_url
+						<input type="url" class="large-text" id="cdn_base_url" name="ip_site_options[cdn_base_url]" value="<?php echo esc_url($opts['cdn_base_url']); ?>" placeholder="https://archivos.impactopositivo.org">
+						<p class="description">Compatible con Cloudflare R2 (10 GB gratuitos + salida sin costo), Internet Archive (software libre/abierto para biblioteca pública) o Backblaze B2 + Cloudflare.</p>
+					</td>
+				</tr>
+			</table>
+
+			<?php submit_button(__('Guardar configuración de Impacto Positivo', 'impactopositivo')); ?>
+		</form>
+	</div>
+<?php
+}
