@@ -5,19 +5,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Valores predeterminados editables desde WordPress.
- * Los textos institucionales marcados como [BORRADOR] quedan sujetos a validación.
  */
 function ip_core_get_default_options() {
 	return [
-		// Identidad y contacto (sin datos inventados ni restos heredados).
+		// Identidad y contacto.
 		'org_name'            => 'Asociación Impacto Positivo',
 		'org_country'         => 'Ecuador',
-		'org_city'            => 'Ecuador (ciudad pendiente de confirmar)',
+		'org_city'            => 'Ecuador',
 		'contact_email'       => '',
 		'contact_phone'       => '',
 		'contact_address'     => '',
-		'legal_registry'      => '[Pendiente de completar: RUC / Acuerdo Ministerial / Registro legal]',
-		'footer_summary'      => 'Organización sin fines de lucro orientada a impulsar procesos participativos de desarrollo social, bienestar y sostenibilidad junto con comunidades en Ecuador. [Borrador editable]',
+		'legal_registry'      => '',
+		'footer_summary'      => 'Organización sin fines de lucro orientada a impulsar procesos participativos de desarrollo social, bienestar y sostenibilidad junto con comunidades en Ecuador.',
 
 		// Redes sociales (vacías hasta que la organización proporcione sus cuentas reales).
 		'social_linkedin'     => '',
@@ -37,28 +36,28 @@ function ip_core_get_default_options() {
 		'show_cierre'         => '1',
 		'hero_kicker'         => 'Asociación Impacto Positivo · Ecuador',
 		'hero_title'          => 'Impulsamos iniciativas comunitarias con propósito, cercanía y rendición de cuentas.',
-		'hero_subtitle'       => 'Articulamos proyectos participativos en ocho líneas de acción junto con comunidades, profesionales aliados y donantes en Ecuador y el exterior. [Texto borrador editable desde WordPress]',
+		'hero_subtitle'       => 'Articulamos proyectos participativos en ocho líneas de acción junto con comunidades, profesionales aliados y donantes en Ecuador y el exterior.',
 		'hero_image_url'      => '',
 		'hero_cta_primary'    => 'Explorar proyectos',
 		'hero_cta_secondary'  => 'Cómo apoyar',
 		'step_1_title'        => 'Elige cómo aportar',
 		'step_1_desc'         => 'Puedes respaldar la labor general de la asociación, una línea de acción específica, un proyecto o el programa de acompañamiento.',
 		'step_2_title'        => 'Proceso claro y verificable',
-		'step_2_desc'         => 'Informamos previamente los medios de aporte disponibles, sus posibles costos bancarios o de pasarela y el comprobante correspondiente.',
+		'step_2_desc'         => 'Informamos previamente los medios de aporte disponibles, sus posibles costos bancarios o de procesamiento y el comprobante correspondiente.',
 		'step_3_title'        => 'Seguimiento y rendición de cuentas',
 		'step_3_desc'         => 'Publicamos avances de ejecución, crónicas de campo e informes descargables en nuestra sección de Transparencia.',
 
-		// Nosotros — Borradores editables coherentes con las 8 líneas (pendientes de validación).
-		'nosotros_intro'      => '[Borrador editable] Asociación Impacto Positivo trabaja desde un enfoque participativo y de derechos, articulando capacidades locales y alianzas técnicas para fortalecer el bienestar integral en territorio.',
-		'mision_draft'        => '[BORRADOR PENDIENTE DE VALIDACIÓN] Promover el desarrollo integral, la inclusión y la resiliencia de comunidades en Ecuador mediante proyectos participativos de educación, salud, economía solidaria, sostenibilidad ambiental, derechos, liderazgo comunitario, deporte e igualdad de género, con gestión ética y transparente.',
-		'vision_draft'        => '[BORRADOR PENDIENTE DE VALIDACIÓN] Ser una organización de referencia por su trabajo colaborativo con comunidades, su rigor técnico y su rendición de cuentas abierta, contribuyendo a territorios más justos, saludables, diversos y sostenibles.',
+		// Nosotros.
+		'nosotros_intro'      => 'Asociación Impacto Positivo trabaja desde un enfoque participativo y de derechos, articulando capacidades locales y alianzas técnicas para fortalecer el bienestar integral en territorio.',
+		'mision_draft'        => 'Promover el desarrollo integral, la inclusión y la resiliencia de comunidades en Ecuador mediante proyectos participativos de educación, salud, economía solidaria, sostenibilidad ambiental, derechos, liderazgo comunitario, deporte e igualdad de género, con gestión ética y transparente.',
+		'vision_draft'        => 'Ser una organización de referencia por su trabajo colaborativo con comunidades, su rigor técnico y su rendición de cuentas abierta, contribuyendo a territorios más justos, saludables, diversos y sostenibles.',
 		'valores_draft'       => "Dignidad y Derechos | Reconocemos a cada persona como titular de derechos y protagonista de su propio desarrollo.\nTransparencia y Rendición de Cuentas | Informamos con claridad sobre nuestra gestión, alcances, aprendizajes y uso de recursos.\nParticipación y Corresponsabilidad | Construimos soluciones junto con las organizaciones locales y sus liderazgos.\nInclusión e Igualdad | Promovemos entornos libres de discriminación, respetuosos de la diversidad y con enfoque de género.\nSostenibilidad | Impulsamos procesos duraderos que cuidan los medios de vida y los ecosistemas locales.",
 
-		// Donaciones y pasarelas (sin afirmar 100% ni 0% comisiones).
+		// Donaciones y medios de pago.
 		'donate_amounts'          => '15,30,60,100',
 		'donate_currency'         => 'USD',
-		'donate_bank_info'        => '[Pendiente de definir por la organización: Banco, tipo y número de cuenta institucional, titular y correo de comprobantes]',
-		'donate_fee_note'         => 'Las transferencias y pasarelas de pago pueden aplicar comisiones bancarias o de procesamiento según el medio elegido y el país de origen. Los detalles exactos se confirmarán al activar cada proveedor.',
+		'donate_bank_info'        => 'Los datos de cuenta bancaria institucional se comparten al registrar tu aporte o mediante nuestro formulario de contacto.',
+		'donate_fee_note'         => 'Las transferencias y medios de pago en línea pueden aplicar comisiones bancarias o de procesamiento según el método elegido y el país de origen.',
 		'gateway_local_provider'  => 'pendiente',
 		'gateway_local_url'       => '',
 		'gateway_intl_provider'   => 'pendiente',
@@ -104,8 +103,8 @@ function ip_core_get_option( $key, $default = '' ) {
 			}
 		}
 
-		// Si estamos en inglés y el valor sigue siendo el borrador predeterminado sin traducción guardada en Polylang,
-		// servir el borrador base en inglés para evitar textos duros en español en /en/.
+		// Si estamos en inglés y el valor sigue siendo el predeterminado sin traducción guardada en Polylang,
+		// servir el texto base en inglés para evitar textos duros en español en /en/.
 		if ( 'en' === $active_lang && function_exists( 'ip_core_get_default_options_en' ) ) {
 			$defaults_en = ip_core_get_default_options_en();
 			if ( isset( $defaults_en[ $key ] ) && isset( $defaults[ $key ] ) && $val === $defaults[ $key ] ) {
@@ -184,7 +183,7 @@ function ip_core_render_settings_page() {
 	?>
 	<div class="wrap">
 		<h1><?php esc_html_e( 'Panel de Configuración — Asociación Impacto Positivo', 'impactopositivo' ); ?></h1>
-		<p><?php esc_html_e( 'Administra desde aquí la portada, borradores institucionales, redes sociales, donaciones y almacenamiento externo sin editar código. Con Polylang activo, todos los textos aparecerán también en Idiomas → Traducciones de cadenas.', 'impactopositivo' ); ?></p>
+		<p><?php esc_html_e( 'Administra desde aquí la portada, textos institucionales, redes sociales, donaciones y almacenamiento externo sin editar código. Con Polylang activo, todos los textos aparecerán también en Idiomas → Traducciones de cadenas.', 'impactopositivo' ); ?></p>
 
 		<form method="post" action="options.php">
 			<?php settings_fields( 'ip_settings_group' ); ?>
@@ -222,16 +221,16 @@ function ip_core_render_settings_page() {
 				<tr><th><label for="hero_kicker">Sobretítulo Hero</label></th><td><input type="text" class="regular-text" id="hero_kicker" name="ip_site_options[hero_kicker]" value="<?php echo esc_attr( $opts['hero_kicker'] ); ?>"></td></tr>
 				<tr><th><label for="hero_title">Titular Hero</label></th><td><input type="text" class="large-text" id="hero_title" name="ip_site_options[hero_title]" value="<?php echo esc_attr( $opts['hero_title'] ); ?>"></td></tr>
 				<tr><th><label for="hero_subtitle">Subtítulo Hero</label></th><td><textarea class="large-text" rows="3" id="hero_subtitle" name="ip_site_options[hero_subtitle]"><?php echo esc_textarea( $opts['hero_subtitle'] ); ?></textarea></td></tr>
-				<tr><th><label for="hero_image_url">URL fotografía principal Hero</label></th><td><input type="url" class="large-text" id="hero_image_url" name="ip_site_options[hero_image_url]" value="<?php echo esc_url( $opts['hero_image_url'] ); ?>" placeholder="Dejar vacío para usar la imagen demostrativa local del tema"></td></tr>
+				<tr><th><label for="hero_image_url">URL fotografía principal Hero</label></th><td><input type="url" class="large-text" id="hero_image_url" name="ip_site_options[hero_image_url]" value="<?php echo esc_url( $opts['hero_image_url'] ); ?>" placeholder="Dejar vacío para usar la imagen local del tema"></td></tr>
 				<tr><th><label for="hero_cta_primary">Botón principal Hero</label></th><td><input type="text" class="regular-text" id="hero_cta_primary" name="ip_site_options[hero_cta_primary]" value="<?php echo esc_attr( $opts['hero_cta_primary'] ); ?>"></td></tr>
 				<tr><th><label for="hero_cta_secondary">Botón secundario Hero</label></th><td><input type="text" class="regular-text" id="hero_cta_secondary" name="ip_site_options[hero_cta_secondary]" value="<?php echo esc_attr( $opts['hero_cta_secondary'] ); ?>"></td></tr>
 			</table>
 
-			<h2>2. Nosotros: borradores editables de Misión, Visión y Valores</h2>
+			<h2>2. Nosotros: Misión, Visión y Valores</h2>
 			<table class="form-table" role="presentation">
 				<tr><th><label for="nosotros_intro">Introducción institucional</label></th><td><textarea class="large-text" rows="3" id="nosotros_intro" name="ip_site_options[nosotros_intro]"><?php echo esc_textarea( $opts['nosotros_intro'] ); ?></textarea></td></tr>
-				<tr><th><label for="mision_draft">Misión (borrador)</label></th><td><textarea class="large-text" rows="3" id="mision_draft" name="ip_site_options[mision_draft]"><?php echo esc_textarea( $opts['mision_draft'] ); ?></textarea></td></tr>
-				<tr><th><label for="vision_draft">Visión (borrador)</label></th><td><textarea class="large-text" rows="3" id="vision_draft" name="ip_site_options[vision_draft]"><?php echo esc_textarea( $opts['vision_draft'] ); ?></textarea></td></tr>
+				<tr><th><label for="mision_draft">Misión</label></th><td><textarea class="large-text" rows="3" id="mision_draft" name="ip_site_options[mision_draft]"><?php echo esc_textarea( $opts['mision_draft'] ); ?></textarea></td></tr>
+				<tr><th><label for="vision_draft">Visión</label></th><td><textarea class="large-text" rows="3" id="vision_draft" name="ip_site_options[vision_draft]"><?php echo esc_textarea( $opts['vision_draft'] ); ?></textarea></td></tr>
 				<tr><th><label for="valores_draft">Valores (una línea: Título | Descripción)</label></th><td><textarea class="large-text" rows="6" id="valores_draft" name="ip_site_options[valores_draft]"><?php echo esc_textarea( $opts['valores_draft'] ); ?></textarea></td></tr>
 			</table>
 
@@ -239,7 +238,7 @@ function ip_core_render_settings_page() {
 			<table class="form-table" role="presentation">
 				<tr><th><label for="org_name">Nombre de la organización</label></th><td><input type="text" class="regular-text" id="org_name" name="ip_site_options[org_name]" value="<?php echo esc_attr( $opts['org_name'] ); ?>"></td></tr>
 				<tr><th><label for="org_city">Ciudad / País</label></th><td><input type="text" class="regular-text" id="org_city" name="ip_site_options[org_city]" value="<?php echo esc_attr( $opts['org_city'] ); ?>"></td></tr>
-				<tr><th><label for="contact_email">Correo oficial</label></th><td><input type="email" class="regular-text" id="contact_email" name="ip_site_options[contact_email]" value="<?php echo esc_attr( $opts['contact_email'] ); ?>" placeholder="pendiente@impactopositivo.org"></td></tr>
+				<tr><th><label for="contact_email">Correo oficial</label></th><td><input type="email" class="regular-text" id="contact_email" name="ip_site_options[contact_email]" value="<?php echo esc_attr( $opts['contact_email'] ); ?>" placeholder="contacto@impactopositivoecuador.com"></td></tr>
 				<tr><th><label for="contact_phone">Teléfono / WhatsApp institucional (opcional)</label></th><td><input type="text" class="regular-text" id="contact_phone" name="ip_site_options[contact_phone]" value="<?php echo esc_attr( $opts['contact_phone'] ); ?>"></td></tr>
 				<tr><th><label for="contact_address">Dirección física (opcional)</label></th><td><input type="text" class="large-text" id="contact_address" name="ip_site_options[contact_address]" value="<?php echo esc_attr( $opts['contact_address'] ); ?>"></td></tr>
 				<tr><th><label for="legal_registry">Registro legal / RUC (para Transparencia)</label></th><td><input type="text" class="large-text" id="legal_registry" name="ip_site_options[legal_registry]" value="<?php echo esc_attr( $opts['legal_registry'] ); ?>"></td></tr>
@@ -284,14 +283,4 @@ function ip_core_render_settings_page() {
 				<tr>
 					<th><label for="cdn_base_url">URL base de Almacenamiento Externo / CDN (opcional)</label></th>
 					<td>
-						<input type="url" class="large-text" id="cdn_base_url" name="ip_site_options[cdn_base_url]" value="<?php echo esc_url( $opts['cdn_base_url'] ); ?>" placeholder="https://archivos.impactopositivo.org">
-						<p class="description">Compatible con Cloudflare R2 (10 GB gratuitos + salida sin costo), Internet Archive (software libre/abierto para biblioteca pública) o Backblaze B2 + Cloudflare.</p>
-					</td>
-				</tr>
-			</table>
-
-			<?php submit_button( __( 'Guardar configuración de Impacto Positivo', 'impactopositivo' ) ); ?>
-		</form>
-	</div>
-	<?php
-}
+						<input type="url" class="large-text" id="cdn_base_url" name="ip_site_options[cdn_base_url
