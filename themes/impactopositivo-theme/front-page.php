@@ -1,8 +1,18 @@
 <?php
 get_header();
 
-$order_raw = ip_opt( 'home_sections_order', 'hero,lineas,proyectos,transparencia,apadrinamiento,noticias,cierre' );
-$sections  = array_map( 'trim', explode( ',', $order_raw ) );
+$order_raw = ip_opt( 'home_sections_order', 'hero,impacto,lineas,proyectos,transparencia,apadrinamiento,aliados,noticias,cierre' );
+$sections  = array_values( array_filter( array_map( 'trim', explode( ',', $order_raw ) ) ) );
+
+// Garantizar que instalaciones previas incorporen los nuevos bloques condicionales (solo se muestran si tienen datos reales).
+if ( ! in_array( 'impacto', $sections, true ) ) {
+	$hero_idx = array_search( 'hero', $sections, true );
+	array_splice( $sections, false === $hero_idx ? 0 : $hero_idx + 1, 0, [ 'impacto' ] );
+}
+if ( ! in_array( 'aliados', $sections, true ) ) {
+	$cierre_idx = array_search( 'cierre', $sections, true );
+	array_splice( $sections, false === $cierre_idx ? count( $sections ) : $cierre_idx, 0, [ 'aliados' ] );
+}
 
 $projects_url = ip_archive_url( 'proyecto', 'proyectos' );
 $spon_url     = ip_archive_url( 'apadrinamiento', 'apadrinamiento' );
@@ -48,6 +58,55 @@ $hero_img     = ip_opt( 'hero_image_url', '' ) ?: ( get_template_directory_uri()
 			</div>
 		</section>
 	<?php endif; ?>
+
+	<?php if ( 'impacto' === $sec && '1' === ip_opt( 'show_impacto', '1' ) ) :
+		$impact_stats = [];
+		for ( $i = 1; $i <= 4; $i++ ) {
+			$val   = trim( (string) ip_opt( 'impact_stat_' . $i . '_val', '' ) );
+			$label = trim( (string) ip_opt( 'impact_stat_' . $i . '_label', '' ) );
+			if ( '' !== $val && '' !== $label ) {
+				$impact_stats[] = [ 'val' => $val, 'label' => $label ];
+			}
+		}
+		if ( ! empty( $impact_stats ) ) :
+			$impact_year   = trim( (string) ip_opt( 'impact_year', '' ) );
+			$impact_source = trim( (string) ip_opt( 'impact_source_note', '' ) );
+			?>
+			<section class="ip-section ip-section--white" id="impacto-verificado" style="border-top:1px solid var(--ip-border);border-bottom:1px solid var(--ip-border);padding-block:48px;">
+				<div class="ip-container">
+					<div class="ip-section-head" style="margin-bottom:24px;">
+						<div>
+							<span class="ip-kicker">
+								<?php
+								ip_te( 'Impacto verificado en territorio' );
+								if ( '' !== $impact_year ) {
+									echo ' · ' . esc_html( $impact_year );
+								}
+								?>
+							</span>
+							<h2 style="margin:0;"><?php ip_te( 'Resultados que respaldan nuestra labor' ); ?></h2>
+						</div>
+						<a href="<?php echo esc_url( $transp_url ); ?>" class="ip-link-inline">
+							<?php ip_te( 'Ver informes y rendición de cuentas →' ); ?>
+						</a>
+					</div>
+
+					<div class="ip-kpi-strip">
+						<?php foreach ( $impact_stats as $st ) : ?>
+							<div class="ip-kpi-card">
+								<div class="ip-kpi-card__val ip-tabular"><?php echo esc_html( $st['val'] ); ?></div>
+								<p class="ip-kpi-card__label"><?php echo esc_html( $st['label'] ); ?></p>
+							</div>
+						<?php endforeach; ?>
+					</div>
+
+					<?php if ( '' !== $impact_source ) : ?>
+						<p style="font-size:13px;color:var(--ip-muted-text);margin:14px 0 0;"><?php echo esc_html( $impact_source ); ?></p>
+					<?php endif; ?>
+				</div>
+			</section>
+		<?php endif;
+	endif; ?>
 
 	<?php if ( 'lineas' === $sec && '1' === ip_opt( 'show_lineas', '1' ) ) :
 		$lineas = ip_get_action_lines();
@@ -196,7 +255,7 @@ $hero_img     = ip_opt( 'hero_image_url', '' ) ?: ( get_template_directory_uri()
 									<p class="ip-card__excerpt"><?php echo esc_html( $d['extracto'] ); ?></p>
 
 									<?php if ( 'crowdfunding' === $d['modalidad'] && $d['meta'] > 0 ) : ?>
-										<div class="ip-progress" role="progressbar" aria-valuenow="<?php echo (int) $pct; ?>" aria-valuemin="0" aria-valuemax="100" aria-label="<?php ip_ta( 'Avance demostrativo de recaudación' ); ?>">
+										<div class="ip-progress" role="progressbar" aria-valuenow="<?php echo (int) $pct; ?>" aria-valuemin="0" aria-valuemax="100" aria-label="<?php ip_ta( 'Avance de recaudación' ); ?>">
 											<div class="ip-progress__fill" style="width:<?php echo (int) $pct; ?>%;"></div>
 										</div>
 										<div class="ip-progress__stats ip-tabular">
@@ -259,47 +318,99 @@ $hero_img     = ip_opt( 'hero_image_url', '' ) ?: ( get_template_directory_uri()
 		</section>
 	<?php endif; ?>
 
-	<?php if ( 'apadrinamiento' === $sec && '1' === ip_opt( 'show_apadrinamiento', '1' ) ) : ?>
-		<section class="ip-section ip-section--dark">
-			<div class="ip-container" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:36px;align-items:center;">
-				<div>
-					<span class="ip-kicker ip-kicker--on-dark"><?php ip_te( 'Programa de Apadrinamiento NNA' ); ?></span>
-					<h2><?php ip_te( 'Acompañamiento integral con estricta salvaguarda de identidad' ); ?></h2>
-					<p style="color:rgba(246,244,239,0.9);margin-bottom:24px;">
-						<?php ip_te( 'El programa de apadrinamiento prioriza la protección de datos y la dignidad de niños, niñas y adolescentes: no se publican datos sensibles ni perfiles identificables. Este bloque puede activarse u ocultarse desde el panel de WordPress.' ); ?>
-					</p>
-					<a href="<?php echo esc_url( $spon_url ); ?>" class="ip-btn ip-btn--gold">
-						<?php ip_te( 'Conocer el programa y criterios de salvaguarda' ); ?>
-					</a>
-				</div>
-				<div style="border:1px solid rgba(246,244,239,0.2);border-radius:8px;padding:28px;background:rgba(255,255,255,0.05);">
-					<h3 style="margin-bottom:10px;"><?php ip_te( 'Compromiso de protección NNA' ); ?></h3>
-					<p style="font-size:14px;color:rgba(246,244,239,0.88);margin:0;">
-						<?php ip_te( 'Utilizamos códigos o alias protegidos, reportes periódicos de avance programático y cumplimiento de la Ley Orgánica de Protección de Datos Personales del Ecuador (LOPDP).' ); ?>
-					</p>
-				</div>
-			</div>
-		</section>
-	<?php endif; ?>
-
-	<?php if ( 'noticias' === $sec && '1' === ip_opt( 'show_noticias', '1' ) ) : ?>
-		<section class="ip-section">
-			<div class="ip-container">
-				<div class="ip-section-head">
+	<?php if ( 'apadrinamiento' === $sec && '1' === ip_opt( 'show_apadrinamiento', '1' ) ) :
+		$spon_active = new WP_Query( [
+			'post_type'      => 'apadrinamiento',
+			'posts_per_page' => 1,
+			'fields'         => 'ids',
+			'meta_query'     => [
+				'relation' => 'OR',
+				[ 'key' => '_ip_nna_estado', 'compare' => 'NOT EXISTS' ],
+				[ 'key' => '_ip_nna_estado', 'value' => 'inactivo', 'compare' => '!=' ],
+			],
+		] );
+		if ( $spon_active->have_posts() ) : ?>
+			<section class="ip-section ip-section--dark">
+				<div class="ip-container" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:36px;align-items:center;">
 					<div>
-						<span class="ip-kicker"><?php ip_te( 'Bitácora y novedades' ); ?></span>
-						<h2 style="margin:0;"><?php ip_te( 'Noticias y crónicas desde el territorio' ); ?></h2>
+						<span class="ip-kicker ip-kicker--on-dark"><?php ip_te( 'Programa de Apadrinamiento NNA' ); ?></span>
+						<h2><?php ip_te( 'Acompañamiento integral con estricta salvaguarda de identidad' ); ?></h2>
+						<p style="color:rgba(246,244,239,0.9);margin-bottom:24px;">
+							<?php ip_te( 'El programa de apadrinamiento prioriza la protección de datos y la dignidad de niños, niñas y adolescentes: no se publican datos sensibles ni perfiles identificables.' ); ?>
+						</p>
+						<a href="<?php echo esc_url( $spon_url ); ?>" class="ip-btn ip-btn--gold">
+							<?php ip_te( 'Conocer el programa y criterios de salvaguarda' ); ?>
+						</a>
 					</div>
-					<a href="<?php echo esc_url( $blog_url ); ?>" class="ip-link-inline">
-						<?php ip_te( 'Ver todas las publicaciones →' ); ?>
-					</a>
+					<div style="border:1px solid rgba(246,244,239,0.2);border-radius:8px;padding:28px;background:rgba(255,255,255,0.05);">
+						<h3 style="margin-bottom:10px;"><?php ip_te( 'Compromiso de protección NNA' ); ?></h3>
+						<p style="font-size:14px;color:rgba(246,244,239,0.88);margin:0;">
+							<?php ip_te( 'Utilizamos códigos o alias protegidos, reportes periódicos de avance programático y cumplimiento de la Ley Orgánica de Protección de Datos Personales del Ecuador (LOPDP).' ); ?>
+						</p>
+					</div>
 				</div>
+			</section>
+		<?php endif;
+		wp_reset_postdata();
+	endif; ?>
 
-				<div class="ip-cards-grid">
-					<?php
-					$blog = new WP_Query( [ 'post_type' => 'post', 'posts_per_page' => 3 ] );
-					if ( $blog->have_posts() ) :
-						while ( $blog->have_posts() ) : $blog->the_post(); ?>
+	<?php if ( 'aliados' === $sec && '1' === ip_opt( 'show_aliados', '1' ) ) :
+		$aliados = new WP_Query( [
+			'post_type'      => 'aliado',
+			'posts_per_page' => 12,
+			'orderby'        => 'menu_order title',
+			'order'          => 'ASC',
+		] );
+		if ( $aliados->have_posts() ) : ?>
+			<section class="ip-section ip-section--white" id="aliados">
+				<div class="ip-container">
+					<div class="ip-section-head" style="margin-bottom:28px;">
+						<div>
+							<span class="ip-kicker"><?php ip_te( 'Red de colaboración' ); ?></span>
+							<h2 style="margin:0;"><?php ip_te( 'Organizaciones aliadas y cooperación' ); ?></h2>
+						</div>
+						<a href="<?php echo esc_url( add_query_arg( 'motivo', 'alianza', $contacto_url ) ); ?>" class="ip-link-inline">
+							<?php ip_te( 'Proponer una alianza →' ); ?>
+						</a>
+					</div>
+					<div class="ip-allies-grid">
+						<?php while ( $aliados->have_posts() ) : $aliados->the_post();
+							$a_url = get_post_meta( get_the_ID(), '_ip_aliado_url', true );
+							?>
+							<div class="ip-ally-item">
+								<?php if ( $a_url ) : ?><a href="<?php echo esc_url( $a_url ); ?>" target="_blank" rel="noopener noreferrer" aria-label="<?php the_title_attribute(); ?>"><?php endif; ?>
+								<?php if ( has_post_thumbnail() ) : ?>
+									<?php the_post_thumbnail( 'medium', [ 'loading' => 'lazy', 'alt' => get_the_title() ] ); ?>
+								<?php else : ?>
+									<span class="ip-ally-item__name"><?php the_title(); ?></span>
+								<?php endif; ?>
+								<?php if ( $a_url ) : ?></a><?php endif; ?>
+							</div>
+						<?php endwhile; ?>
+					</div>
+				</div>
+			</section>
+		<?php endif;
+		wp_reset_postdata();
+	endif; ?>
+
+	<?php if ( 'noticias' === $sec && '1' === ip_opt( 'show_noticias', '1' ) ) :
+		$blog = new WP_Query( [ 'post_type' => 'post', 'posts_per_page' => 3 ] );
+		if ( $blog->have_posts() ) : ?>
+			<section class="ip-section">
+				<div class="ip-container">
+					<div class="ip-section-head">
+						<div>
+							<span class="ip-kicker"><?php ip_te( 'Bitácora y novedades' ); ?></span>
+							<h2 style="margin:0;"><?php ip_te( 'Noticias y crónicas desde el territorio' ); ?></h2>
+						</div>
+						<a href="<?php echo esc_url( $blog_url ); ?>" class="ip-link-inline">
+							<?php ip_te( 'Ver todas las publicaciones →' ); ?>
+						</a>
+					</div>
+
+					<div class="ip-cards-grid">
+						<?php while ( $blog->have_posts() ) : $blog->the_post(); ?>
 							<article class="ip-card">
 								<div class="ip-card__body">
 									<time class="ip-meta-line" datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time>
@@ -308,17 +419,13 @@ $hero_img     = ip_opt( 'hero_image_url', '' ) ?: ( get_template_directory_uri()
 									<a href="<?php the_permalink(); ?>" class="ip-link-inline"><?php ip_te( 'Leer publicación →' ); ?></a>
 								</div>
 							</article>
-						<?php endwhile;
-						wp_reset_postdata();
-					else : ?>
-						<div class="ip-notice" style="grid-column:1 / -1;">
-							<?php ip_te( 'Las noticias y crónicas publicadas en WordPress (Entradas → Añadir nueva) aparecerán aquí automáticamente.' ); ?>
-						</div>
-					<?php endif; ?>
+						<?php endwhile; ?>
+					</div>
 				</div>
-			</div>
-		</section>
-	<?php endif; ?>
+			</section>
+		<?php endif;
+		wp_reset_postdata();
+	endif; ?>
 
 	<?php if ( 'cierre' === $sec && '1' === ip_opt( 'show_cierre', '1' ) ) : ?>
 		<section class="ip-section ip-section--white">
@@ -332,7 +439,7 @@ $hero_img     = ip_opt( 'hero_image_url', '' ) ?: ( get_template_directory_uri()
 				</div>
 				<div style="display:flex;flex-wrap:wrap;gap:12px;">
 					<a href="<?php echo esc_url( $donar_url ); ?>" class="ip-btn ip-btn--gold"><?php ip_te( 'Cómo apoyar' ); ?></a>
-					<a href="<?php echo esc_url( $contacto_url ); ?>" class="ip-btn ip-btn--outline"><?php ip_te( 'Proponer una alianza' ); ?></a>
+					<a href="<?php echo esc_url( add_query_arg( 'motivo', 'alianza', $contacto_url ) ); ?>" class="ip-btn ip-btn--outline"><?php ip_te( 'Proponer una alianza' ); ?></a>
 				</div>
 			</div>
 		</section>

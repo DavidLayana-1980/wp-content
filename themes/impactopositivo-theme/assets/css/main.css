@@ -677,7 +677,7 @@ body.admin-bar .ip-header {
   z-index: 1;
 }
 
-/* --- Aviso de borrador / salvaguarda --- */
+/* --- Aviso institucional y salvaguarda --- */
 .ip-notice {
   background: var(--ip-white);
   border: 1px solid var(--ip-sand);
@@ -874,4 +874,270 @@ body.admin-bar .ip-header {
   background: #fef2f2;
   color: #991b1b;
   border: 1px solid #fecaca;
+}
+
+/* =========================================================================
+   Módulos institucionales condicionales (v2.2.0) — preservando paleta oficial
+   ========================================================================= */
+.ip-btn--outline-light {
+  background: transparent;
+  color: var(--ip-ivory);
+  border: 1.5px solid rgba(246, 244, 239, 0.55);
+}
+.ip-btn--outline-light:hover {
+  background: rgba(246, 244, 239, 0.12);
+  border-color: var(--ip-ivory);
+  color: var(--ip-white);
+}
+
+/* Franja de cifras verificadas de impacto */
+.ip-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 18px;
+}
+.ip-kpi-card {
+  background: var(--ip-ivory);
+  border: 1px solid var(--ip-sand);
+  border-top: 3px solid var(--ip-teal);
+  border-radius: var(--ip-radius-md);
+  padding: 20px;
+}
+.ip-kpi-card__val {
+  font-family: var(--ip-font-serif);
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  font-weight: 700;
+  color: var(--ip-navy);
+  line-height: 1.1;
+  margin-bottom: 6px;
+}
+.ip-kpi-card__label {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ip-muted-text);
+}
+
+/* Etiquetas sobrias Agenda 2030 (ODS) */
+.ip-ods-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ip-ods-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  line-height: 1.3;
+  padding: 5px 10px;
+  border-radius: var(--ip-radius-sm);
+  border: 1px solid var(--ip-sand);
+  background: var(--ip-white);
+  color: var(--ip-navy);
+}
+.ip-ods-badge--dark {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(246, 244, 239, 0.25);
+  color: var(--ip-ivory);
+}
+.ip-ods-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* Franja de aliados y cooperación */
+.ip-allies-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
+  gap: 16px;
+  align-items: center;
+}
+.ip-ally-item {
+  background: var(--ip-ivory);
+  border: 1px solid var(--ip-sand);
+  border-radius: var(--ip-radius-sm);
+  padding: 16px;
+  min-height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.ip-ally-item a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  text-decoration: none;
+  color: var(--ip-navy);
+}
+.ip-ally-item img {
+  max-height: 48px;
+  max-width: 140px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+.ip-ally-item__name {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--ip-navy);
+}
+
+/* Gobernanza y equipo */
+.ip-team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 20px;
+}
+.ip-team-card {
+  background: var(--ip-ivory);
+  border: 1px solid var(--ip-sand);
+  border-radius: var(--ip-radius-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.ip-team-card__photo {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--ip-sand);
+}
+.ip-team-card__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ip-team-card__body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ip-team-card__name {
+  font-family: var(--ip-font-serif);
+  font-size: 1.15rem;
+  margin: 0;
+  color: var(--ip-navy);
+}
+.ip-team-card__role {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ip-teal-text);
+}
+.ip-team-card__bio {
+  font-size: 14px;
+  color: var(--ip-muted-text);
+  margin: 4px 0 6px;
+  line-height: 1.55;
+}
+
+/* Acordeón FAQ accesible (<details>) */
+.ip-faq {
+  display: grid;
+  gap: 10px;
+}
+.ip-faq details {
+  background: var(--ip-white);
+  border: 1px solid var(--ip-sand);
+  border-radius: var(--ip-radius-sm);
+  padding: 16px 20px;
+}
+.ip-faq summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ip-navy);
+  font-size: 15.5px;
+}
+.ip-faq details p {
+  margin: 10px 0 0;
+  font-size: 14.5px;
+  color: var(--ip-muted-text);
+  line-height: 1.6;
+}
+
+/* Barra ligera de difusión */
+.ip-share-bar {
+  margin-top: 32px;
+  padding-top: 18px;
+  border-top: 1px solid var(--ip-sand);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.ip-share-bar__label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ip-muted-text);
+}
+.ip-share-bar__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ip-share-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: var(--ip-radius-sm);
+  border: 1px solid var(--ip-sand);
+  background: var(--ip-white);
+  color: var(--ip-navy);
+  text-decoration: none;
+  cursor: pointer;
+}
+.ip-share-btn:hover {
+  border-color: var(--ip-navy);
+  background: var(--ip-ivory);
+}
+
+/* Checkboxes de consentimiento LOPDP, hint de impacto y caja de referencia */
+.ip-check-field {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ip-navy);
+  cursor: pointer;
+}
+.ip-check-field input[type="checkbox"] {
+  margin-top: 3px;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.ip-impact-hint {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: var(--ip-radius-sm);
+  background: var(--ip-ivory);
+  border-left: 3px solid var(--ip-gold);
+  font-size: 13px;
+  color: var(--ip-navy);
+}
+.ip-copy-box {
+  margin-bottom: 14px;
+  padding: 14px;
+  border-radius: var(--ip-radius-sm);
+  border: 1px solid var(--ip-sand);
+  background: var(--ip-ivory);
+}
+.ip-copy-box__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
 }

@@ -50,7 +50,7 @@ function ip_core_register_post_types() {
 		'rewrite'      => [ 'slug' => 'campanas', 'with_front' => false ],
 		'menu_icon'    => 'dashicons-megaphone',
 		'show_in_rest' => true,
-		'supports'     => [ 'title', 'editor', 'excerpt', 'thumbnail' ],
+		'supports'     => [ 'title', 'editor', 'excerpt', 'thumbnail', 'revisions' ],
 	] );
 
 	register_post_type( 'recurso_biblioteca', [
@@ -83,6 +83,42 @@ function ip_core_register_post_types() {
 		'menu_icon'           => 'dashicons-media-document',
 		'show_in_rest'        => true,
 		'supports'            => [ 'title', 'excerpt' ],
+	] );
+
+	// Gobernanza y Equipo (oculto en la web hasta que se publiquen personas reales).
+	register_post_type( 'miembro_equipo', [
+		'labels' => [
+			'name'          => __( 'Equipo y Gobernanza', 'impactopositivo' ),
+			'singular_name' => __( 'Integrante', 'impactopositivo' ),
+			'add_new_item'  => __( 'Añadir integrante', 'impactopositivo' ),
+			'edit_item'     => __( 'Editar integrante', 'impactopositivo' ),
+		],
+		'public'              => false,
+		'publicly_queryable'  => false,
+		'exclude_from_search' => true,
+		'show_ui'             => true,
+		'has_archive'         => false,
+		'menu_icon'           => 'dashicons-groups',
+		'show_in_rest'        => true,
+		'supports'            => [ 'title', 'excerpt', 'thumbnail', 'page-attributes' ],
+	] );
+
+	// Aliados, Cooperación y Embajadas (oculto en la web hasta que se publiquen aliados reales).
+	register_post_type( 'aliado', [
+		'labels' => [
+			'name'          => __( 'Aliados y Cooperación', 'impactopositivo' ),
+			'singular_name' => __( 'Aliado', 'impactopositivo' ),
+			'add_new_item'  => __( 'Añadir aliado o entidad', 'impactopositivo' ),
+			'edit_item'     => __( 'Editar aliado', 'impactopositivo' ),
+		],
+		'public'              => false,
+		'publicly_queryable'  => false,
+		'exclude_from_search' => true,
+		'show_ui'             => true,
+		'has_archive'         => false,
+		'menu_icon'           => 'dashicons-networking',
+		'show_in_rest'        => true,
+		'supports'            => [ 'title', 'thumbnail', 'page-attributes' ],
 	] );
 }
 add_action( 'init', 'ip_core_register_post_types' );
@@ -136,7 +172,7 @@ add_action( 'init', 'ip_core_register_taxonomies' );
  * habilita traducción para todos los CPTs y taxonomías del proyecto.
  */
 function ip_core_polylang_post_types( $post_types, $is_settings ) {
-	$custom = [ 'proyecto', 'apadrinamiento', 'campana', 'recurso_biblioteca', 'documento_transp' ];
+	$custom = [ 'proyecto', 'apadrinamiento', 'campana', 'recurso_biblioteca', 'documento_transp', 'miembro_equipo', 'aliado' ];
 	foreach ( $custom as $pt ) {
 		$post_types[ $pt ] = $pt;
 	}
@@ -155,9 +191,7 @@ add_filter( 'pll_get_taxonomies', 'ip_core_polylang_taxonomies', 10, 2 );
 
 /**
  * Sincroniza campos no lingüísticos entre traducciones de Polylang
- * para que el equipo no duplique cifras, coordenadas, URLs ni estados.
- * Los campos de texto (objetivo, avances, ubicación, código NNA, SEO título/desc)
- * se mantienen independientes por idioma para su traducción editorial.
+ * para que el equipo no duplique cifras, coordenadas, URLs, ODS ni estados.
  */
 function ip_core_polylang_copy_metas( $metas ) {
 	return array_merge( $metas, [
@@ -172,6 +206,10 @@ function ip_core_polylang_copy_metas( $metas ) {
 		'_ip_galeria_urls',
 		'_ip_destacado_portada',
 		'_ip_orden_portada',
+		'_ip_ods',
+		'_ip_pct_directo',
+		'_ip_ficha_tecnica_pdf',
+		'_ip_testimonio_consentimiento',
 		'_ip_nna_estado',
 		'_ip_nna_monto_mensual',
 		'_ip_nna_consentimiento_verificado',
@@ -190,6 +228,10 @@ function ip_core_polylang_copy_metas( $metas ) {
 		'_ip_doc_anio',
 		'_ip_doc_url',
 		'_ip_doc_formato',
+		'_ip_miembro_grupo',
+		'_ip_miembro_linkedin',
+		'_ip_aliado_tipo',
+		'_ip_aliado_url',
 		'_ip_seo_og_image',
 		'_ip_seo_noindex',
 	] );
@@ -197,13 +239,13 @@ function ip_core_polylang_copy_metas( $metas ) {
 add_filter( 'pll_copy_post_metas', 'ip_core_polylang_copy_metas' );
 
 /**
- * Sincroniza acento y orden entre términos traducidos de `linea_accion`
- * manteniendo el lema editorial (`_ip_linea_kicker`) independiente por idioma.
+ * Sincroniza acento, orden y ODS entre términos traducidos de `linea_accion`.
  */
 function ip_core_polylang_copy_term_metas( $metas ) {
 	return array_merge( $metas, [
 		'_ip_linea_accent',
 		'_ip_linea_order',
+		'_ip_linea_ods',
 	] );
 }
 add_filter( 'pll_copy_term_metas', 'ip_core_polylang_copy_term_metas' );

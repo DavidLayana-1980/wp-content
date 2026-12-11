@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'IP_THEME_VERSION', '2.1.0' );
+define( 'IP_THEME_VERSION', '2.2.0' );
 
 /**
  * Helpers bilingües seguros (Polylang + impactopositivo-core + fallback nativo WP).
@@ -108,7 +108,28 @@ function ip_theme_setup() {
 add_action( 'after_setup_theme', 'ip_theme_setup' );
 
 /**
- * Encolado limpio de hojas de estilo autohospedadas, scripts y Leaflet condicional.
+ * Parsea las equivalencias de impacto por monto configuradas en el panel (Monto | Descripción).
+ */
+function ip_get_impact_anchors() {
+	$raw     = trim( (string) ip_opt( 'donate_impact_anchors', '' ) );
+	$anchors = [];
+	if ( '' === $raw ) {
+		return $anchors;
+	}
+	foreach ( preg_split( '/\r\n|\r|\n/', $raw ) as $line ) {
+		$parts = array_map( 'trim', explode( '|', $line, 2 ) );
+		if ( count( $parts ) === 2 ) {
+			$amt = (int) preg_replace( '/[^\d]/', '', $parts[0] );
+			if ( $amt > 0 && '' !== $parts[1] ) {
+				$anchors[ (string) $amt ] = $parts[1];
+			}
+		}
+	}
+	return $anchors;
+}
+
+/**
+ * Encolado limpio de hojas de estilo autohospedadas, scripts, Turnstile opcional y Leaflet condicional.
  */
 function ip_theme_enqueue_assets() {
 	$uri = get_template_directory_uri();
@@ -125,10 +146,47 @@ function ip_theme_enqueue_assets() {
 		[ 'in_footer' => true, 'strategy' => 'defer' ]
 	);
 
+	// Cloudflare Turnstile (solo si el equipo configuró ambas llaves en el panel).
+	$turnstile_site   = trim( (string) ip_opt( 'turnstile_site_key', '' ) );
+	$turnstile_secret = trim( (string) ip_opt( 'turnstile_secret_key', '' ) );
+	if ( '' !== $turnstile_site && '' !== $turnstile_secret ) {
+		wp_enqueue_script(
+			'cf-turnstile',
+			'https://challenges.cloudflare.com/turnstile/v0/api.js',
+			[],
+			null,
+			[ 'in_footer' => true, 'strategy' => 'defer' ]
+		);
+	}
+
 	$amounts_raw = ip_opt( 'donate_amounts', '15,30,60,100' );
 	$amounts     = array_values( array_filter( array_map( 'intval', explode( ',', $amounts_raw ) ) ) );
 	if ( empty( $amounts ) ) {
 		$amounts = [ 15, 30, 60, 100 ];
+	}
+
+	// Líneas de acción y proyectos activos para poblar el sub-selector del modal de donación.
+	$modal_lines = [];
+	foreach ( ip_get_action_lines() as $ln ) {
+		$modal_lines[] = [
+			'id'    => (int) ( $ln->term_id ?? 0 ),
+			'label' => (string) $ln->name,
+		];
+	}
+
+	$modal_projects = [];
+	$proj_posts     = get_posts( [
+		'post_type'      => [ 'proyecto', 'campana' ],
+		'post_status'    => 'publish',
+		'posts_per_page' => 40,
+		'orderby'        => 'title',
+		'order'          => 'ASC',
+	] );
+	foreach ( $proj_posts as $pp ) {
+		$modal_projects[] = [
+			'id'    => (int) $pp->ID,
+			'label' => get_the_title( $pp->ID ),
+		];
 	}
 
 	wp_localize_script( 'ip-main-js', 'IP_CONFIG', [
@@ -137,6 +195,9 @@ function ip_theme_enqueue_assets() {
 		'contactNonce'     => wp_create_nonce( 'ip_contact_nonce' ),
 		'lang'             => ip_current_lang(),
 		'suggestedAmounts' => $amounts,
+		'actionLines'      => $modal_lines,
+		'projects'         => $modal_projects,
+		'impactAnchors'    => ip_get_impact_anchors(),
 		'strings'          => [
 			'submitting'        => ip_t( 'Registrando solicitud…' ),
 			'submitDonation'    => ip_t( 'Registrar y continuar con mi aporte' ),
@@ -146,6 +207,15 @@ function ip_theme_enqueue_assets() {
 			'defaultModalTitle' => ip_t( 'Apoyar a Impacto Positivo' ),
 			'defaultDestLabel'  => ip_t( 'Donación general' ),
 			'mapProjectLink'    => ip_t( 'Ver ficha del proyecto' ),
+			'selectLine'        => ip_t( 'Selecciona una línea de acción' ),
+			'selectProject'     => ip_t( 'Selecciona un proyecto o campaña' ),
+			'refCodeLabel'      => ip_t( 'Código de referencia' ),
+			'copyRef'           => ip_t( 'Copiar código' ),
+			'copyBank'          => ip_t( 'Copiar datos bancarios' ),
+			'copied'            => ip_t( 'Copiado' ),
+			'sendWhatsapp'      => ip_t( 'Enviar comprobante por WhatsApp' ),
+			'lopdpRequired'     => ip_t( 'Por favor confirma tu consentimiento de privacidad para continuar.' ),
+			'linkCopied'        => ip_t( 'Enlace copiado' ),
 		],
 	] );
 
@@ -201,6 +271,10 @@ function ip_current_lang() {
 	return 'es';
 }
 
+function ip_lang() {
+	return ip_current_lang();
+}
+
 /**
  * Selector de idioma ES | EN compatible con Polylang.
  */
@@ -211,7 +285,6 @@ function ip_get_language_switcher_items() {
 			return $langs;
 		}
 	}
-	// Fallback visual claro mientras se activa Polylang en WordPress.
 	$current = ip_current_lang();
 	return [
 		'es' => [
@@ -230,8 +303,7 @@ function ip_get_language_switcher_items() {
 }
 
 /**
- * Obtiene las 8 líneas de acción ordenadas en el idioma activo
- * (desde taxonomía WP o respaldo orientativo ES/EN si aún no se traducen los términos).
+ * Obtiene las 8 líneas de acción ordenadas en el idioma activo.
  */
 function ip_get_action_lines() {
 	$lang  = ip_current_lang();
@@ -249,7 +321,6 @@ function ip_get_action_lines() {
 		return $terms;
 	}
 
-	// Respaldo orientativo bilingüe (si el plugin no está activo o si aún faltan los términos en inglés en Polylang).
 	$defaults = function_exists( 'ip_core_get_default_action_lines' ) ? ip_core_get_default_action_lines() : [];
 	$items    = [];
 	foreach ( $defaults as $slug => $d ) {
@@ -273,7 +344,6 @@ function ip_get_page_url( $slug, $template = '' ) {
 	$lang = ip_current_lang();
 
 	if ( $template ) {
-		// Buscar primero una página con esta plantilla en el idioma actual; si no existe, buscar en cualquier idioma y traducirla.
 		$query_args = [
 			'post_type'      => 'page',
 			'post_status'    => 'publish',
@@ -323,12 +393,110 @@ function ip_get_page_url( $slug, $template = '' ) {
 }
 
 /**
- * Metadatos SEO, OpenGraph, canónica, favicons y JSON-LD (fallback si no hay plugin SEO activo).
+ * Renderiza etiquetas editoriales sobrias de los Objetivos de Desarrollo Sostenible (Agenda 2030).
+ */
+function ip_render_ods_badges( $ods_csv, $on_dark = false ) {
+	$nums = array_values( array_unique( array_filter( array_map( 'absint', explode( ',', (string) $ods_csv ) ), function ( $n ) {
+		return $n >= 1 && $n <= 17;
+	} ) ) );
+	if ( empty( $nums ) ) {
+		return;
+	}
+	sort( $nums );
+
+	$lang = ip_current_lang();
+	$names_es = [
+		1  => 'Fin de la pobreza',
+		2  => 'Hambre cero',
+		3  => 'Salud y bienestar',
+		4  => 'Educación de calidad',
+		5  => 'Igualdad de género',
+		6  => 'Agua limpia y saneamiento',
+		7  => 'Energía asequible',
+		8  => 'Trabajo decente',
+		9  => 'Innovación e infraestructura',
+		10 => 'Reducción de desigualdades',
+		11 => 'Comunidades sostenibles',
+		12 => 'Consumo responsable',
+		13 => 'Acción por el clima',
+		14 => 'Vida submarina',
+		15 => 'Ecosistemas terrestres',
+		16 => 'Paz, justicia e instituciones',
+		17 => 'Alianzas para los objetivos',
+	];
+	$names_en = [
+		1  => 'No Poverty',
+		2  => 'Zero Hunger',
+		3  => 'Good Health & Well-Being',
+		4  => 'Quality Education',
+		5  => 'Gender Equality',
+		6  => 'Clean Water & Sanitation',
+		7  => 'Affordable Clean Energy',
+		8  => 'Decent Work & Growth',
+		9  => 'Industry & Innovation',
+		10 => 'Reduced Inequalities',
+		11 => 'Sustainable Communities',
+		12 => 'Responsible Consumption',
+		13 => 'Climate Action',
+		14 => 'Life Below Water',
+		15 => 'Life on Land',
+		16 => 'Peace, Justice & Institutions',
+		17 => 'Partnerships for the Goals',
+	];
+	$colors = [
+		1 => '#E5243B', 2 => '#DDA63A', 3 => '#4C9F38', 4 => '#C5192D',
+		5 => '#FF3A21', 6 => '#26BDE2', 7 => '#FCC30B', 8 => '#A21942',
+		9 => '#FD6925', 10 => '#DD1367', 11 => '#FD9D24', 12 => '#BF8B2E',
+		13 => '#3F7E44', 14 => '#0A97D9', 15 => '#56C02B', 16 => '#00689D',
+		17 => '#19486A',
+	];
+	$prefix = ( 'en' === $lang ) ? 'SDG' : 'ODS';
+	$names  = ( 'en' === $lang ) ? $names_en : $names_es;
+
+	echo '<ul class="ip-ods-list" aria-label="' . esc_attr( ip_t( 'Objetivos de Desarrollo Sostenible (Agenda 2030)' ) ) . '">';
+	foreach ( $nums as $n ) {
+		$cls = $on_dark ? 'ip-ods-badge ip-ods-badge--dark' : 'ip-ods-badge';
+		$col = $colors[ $n ] ?? '#158C9B';
+		$lbl = $names[ $n ] ?? '';
+		echo '<li class="' . esc_attr( $cls ) . '">';
+		echo '<span class="ip-ods-dot" style="background:' . esc_attr( $col ) . ';" aria-hidden="true"></span>';
+		echo '<span><strong>' . esc_html( $prefix . ' ' . $n ) . '</strong>' . ( $lbl ? ' · ' . esc_html( $lbl ) : '' ) . '</span>';
+		echo '</li>';
+	}
+	echo '</ul>';
+}
+
+/**
+ * Barra ligera de difusión sin scripts de terceros (WhatsApp, LinkedIn, Correo y Copiar enlace).
+ */
+function ip_render_share_bar( $title, $url ) {
+	if ( ! $url ) {
+		return;
+	}
+	$enc_url   = rawurlencode( $url );
+	$enc_title = rawurlencode( $title );
+	$wa_href   = 'https://wa.me/?text=' . rawurlencode( $title . ' — ' . $url );
+	$li_href   = 'https://www.linkedin.com/sharing/share-offsite/?url=' . $enc_url;
+	$mail_href = 'mailto:?subject=' . $enc_title . '&body=' . $enc_url;
+	?>
+	<div class="ip-share-bar" aria-label="<?php ip_ta( 'Compartir esta iniciativa' ); ?>">
+		<span class="ip-share-bar__label"><?php ip_te( 'Compartir:' ); ?></span>
+		<div class="ip-share-bar__links">
+			<a href="<?php echo esc_url( $wa_href ); ?>" target="_blank" rel="noopener noreferrer" class="ip-share-btn">WhatsApp</a>
+			<a href="<?php echo esc_url( $li_href ); ?>" target="_blank" rel="noopener noreferrer" class="ip-share-btn">LinkedIn</a>
+			<a href="<?php echo esc_url( $mail_href ); ?>" class="ip-share-btn"><?php ip_te( 'Correo' ); ?></a>
+			<button type="button" class="ip-share-btn ip-copy-link-btn" data-copy-url="<?php echo esc_url( $url ); ?>"><?php ip_te( 'Copiar enlace' ); ?></button>
+		</div>
+	</div>
+	<?php
+}
+
+/**
+ * Metadatos SEO, OpenGraph, canónica, favicons y JSON-LD enriquecido (NGO + DonateAction + WebSite + Article).
  */
 function ip_output_head_meta_and_schema() {
 	$uri = get_template_directory_uri();
 
-	// Favicons oficiales generados del logo de Impacto Positivo.
 	echo '<link rel="icon" type="image/png" sizes="32x32" href="' . esc_url( $uri . '/assets/img/brand/favicon-32x32.png' ) . '">' . "\n";
 	echo '<link rel="icon" type="image/png" sizes="192x192" href="' . esc_url( $uri . '/assets/img/brand/favicon-192x192.png' ) . '">' . "\n";
 	echo '<link rel="apple-touch-icon" sizes="180x180" href="' . esc_url( $uri . '/assets/img/brand/apple-touch-icon.png' ) . '">' . "\n";
@@ -394,7 +562,7 @@ function ip_output_head_meta_and_schema() {
 		echo '<meta name="twitter:image" content="' . esc_url( $og_image ) . '">' . "\n";
 	}
 
-	// Datos estructurados JSON-LD (NGO + WebSite + Article).
+	// Datos estructurados JSON-LD (NGO + DonateAction + WebSite + Article).
 	$same_as = array_values( array_filter( [
 		ip_opt( 'social_linkedin', '' ),
 		ip_opt( 'social_youtube', '' ),
@@ -404,23 +572,43 @@ function ip_output_head_meta_and_schema() {
 	] ) );
 
 	$site_home = ip_home_url();
-	$graph     = [
-		[
-			'@type'       => 'NGO',
-			'@id'         => home_url( '/#organization' ),
-			'name'        => $org_name,
-			'url'         => $site_home,
-			'logo'        => $uri . '/assets/img/brand/logo-ip-square-marine.png',
-			'description' => $default_desc,
-			'sameAs'      => $same_as,
+	$donar_url = ip_get_page_url( 'donar', 'page-donar.php' );
+	$org_node  = [
+		'@type'           => 'NGO',
+		'@id'             => home_url( '/#organization' ),
+		'name'            => $org_name,
+		'url'             => $site_home,
+		'logo'            => $uri . '/assets/img/brand/logo-ip-square-marine.png',
+		'description'     => $default_desc,
+		'sameAs'          => $same_as,
+		'potentialAction' => [
+			'@type'  => 'DonateAction',
+			'target' => $donar_url,
 		],
+	];
+
+	$legal_ruc     = trim( (string) ip_opt( 'legal_ruc', '' ) );
+	$founded_year  = trim( (string) ip_opt( 'legal_founded_year', '' ) );
+	$contact_email = trim( (string) ip_opt( 'contact_email', '' ) );
+	if ( '' !== $legal_ruc ) {
+		$org_node['taxID'] = $legal_ruc;
+	}
+	if ( '' !== $founded_year ) {
+		$org_node['foundingDate'] = $founded_year;
+	}
+	if ( '' !== $contact_email ) {
+		$org_node['email'] = $contact_email;
+	}
+
+	$graph = [
+		$org_node,
 		[
-			'@type'       => 'WebSite',
-			'@id'         => home_url( '/#website' ),
-			'url'         => $site_home,
-			'name'        => $org_name,
-			'inLanguage'  => ( 'en' === ip_current_lang() ) ? 'en' : 'es-EC',
-			'publisher'   => [ '@id' => home_url( '/#organization' ) ],
+			'@type'      => 'WebSite',
+			'@id'        => home_url( '/#website' ),
+			'url'        => $site_home,
+			'name'       => $org_name,
+			'inLanguage' => ( 'en' === ip_current_lang() ) ? 'en' : 'es-EC',
+			'publisher'  => [ '@id' => home_url( '/#organization' ) ],
 		],
 	];
 
@@ -486,7 +674,7 @@ function ip_render_breadcrumbs( $trail = [] ) {
 }
 
 /**
- * Proyectos de demostración locales en ES y EN (conservados como muestra editable al migrar).
+ * Proyectos referenciales iniciales en ES y EN (se reemplazan automáticamente en cuanto el equipo publica proyectos).
  */
 function ip_get_demo_projects() {
 	$demo_img     = get_template_directory_uri() . '/assets/img/demo/';
@@ -504,7 +692,7 @@ function ip_get_demo_projects() {
 				'tags'      => [ 'Environment and Community Resilience', 'Education and Capacity Building' ],
 				'modalidad' => 'crowdfunding',
 				'estado'    => 'recaudacion',
-				'extracto'  => 'Implementation of 4 agroecological school gardens to strengthen healthy nutrition and environmental education. [Demo project]',
+				'extracto'  => 'Implementation of agroecological school gardens to strengthen healthy nutrition and environmental education.',
 				'recaudado' => 1850,
 				'meta'      => 2500,
 				'aliado'    => '',
@@ -521,7 +709,7 @@ function ip_get_demo_projects() {
 				'tags'      => [ 'Economic Development and Solidarity Economy', 'Gender and Diversity' ],
 				'modalidad' => 'crowdfunding',
 				'estado'    => 'recaudacion',
-				'extracto'  => 'Provision of industrial sewing machines and cooperative management training for women entrepreneurs. [Demo project]',
+				'extracto'  => 'Provision of industrial sewing machines and cooperative management training for women entrepreneurs.',
 				'recaudado' => 2400,
 				'meta'      => 4000,
 				'aliado'    => '',
@@ -538,10 +726,10 @@ function ip_get_demo_projects() {
 				'tags'      => [ 'Health and Well-being', 'Rights, Inclusion and Protection' ],
 				'modalidad' => 'institucional',
 				'estado'    => 'ejecutado',
-				'extracto'  => 'Preventive care and corrective eyeglasses provided with volunteer health professionals in rural schools. [Demo project]',
+				'extracto'  => 'Preventive care and corrective eyeglasses provided with volunteer health professionals in rural schools.',
 				'recaudado' => 0,
 				'meta'      => 0,
-				'aliado'    => 'Institutional funds + professional volunteers [Demo]',
+				'aliado'    => 'Institutional funds and allied volunteer professionals',
 				'img'       => $demo_img . 'proyecto-salud.jpg',
 				'url'       => $projects_url,
 			],
@@ -559,7 +747,7 @@ function ip_get_demo_projects() {
 			'tags'      => [ 'Medio ambiente y resiliencia comunitaria', 'Educación y desarrollo de capacidades' ],
 			'modalidad' => 'crowdfunding',
 			'estado'    => 'recaudacion',
-			'extracto'  => 'Implementación de 4 huertos agroecológicos escolares para fortalecer la alimentación saludable y educación ambiental. [Proyecto de demostración]',
+			'extracto'  => 'Implementación de huertos agroecológicos escolares para fortalecer la alimentación saludable y la educación ambiental.',
 			'recaudado' => 1850,
 			'meta'      => 2500,
 			'aliado'    => '',
@@ -576,7 +764,7 @@ function ip_get_demo_projects() {
 			'tags'      => [ 'Desarrollo económico y economía solidaria', 'Género y diversidad' ],
 			'modalidad' => 'crowdfunding',
 			'estado'    => 'recaudacion',
-			'extracto'  => 'Dotación de máquinas de coser industriales y capacitación en gestión cooperativa para mujeres emprendedoras. [Proyecto de demostración]',
+			'extracto'  => 'Dotación de máquinas de coser industriales y capacitación en gestión cooperativa para mujeres emprendedoras.',
 			'recaudado' => 2400,
 			'meta'      => 4000,
 			'aliado'    => '',
@@ -593,10 +781,10 @@ function ip_get_demo_projects() {
 			'tags'      => [ 'Salud y bienestar', 'Derechos, inclusión y protección' ],
 			'modalidad' => 'institucional',
 			'estado'    => 'ejecutado',
-			'extracto'  => 'Atención preventiva y entrega de lentes correctivos con profesionales aliados en escuelas rurales. [Proyecto de demostración]',
+			'extracto'  => 'Atención preventiva y entrega de lentes correctivos con profesionales aliados en escuelas rurales.',
 			'recaudado' => 0,
 			'meta'      => 0,
-			'aliado'    => 'Fondos institucionales + voluntariado profesional [Demo]',
+			'aliado'    => 'Fondos institucionales y voluntariado profesional',
 			'img'       => $demo_img . 'proyecto-salud.jpg',
 			'url'       => $projects_url,
 		],

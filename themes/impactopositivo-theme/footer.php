@@ -2,7 +2,7 @@
 $lineas       = ip_get_action_lines();
 $org_name     = ip_opt( 'org_name', 'Asociación Impacto Positivo' );
 $org_city     = ip_opt( 'org_city', 'Ecuador' );
-$contact_mail = ip_opt( 'contact_email', '' );
+$contact_mail = trim( (string) ip_opt( 'contact_email', '' ) );
 $footer_desc  = ip_opt( 'footer_summary', '' );
 $logo_dark    = get_template_directory_uri() . '/assets/img/brand/logo-ip-dark.png';
 $projects_url = ip_archive_url( 'proyecto', 'proyectos' );
@@ -26,6 +26,16 @@ $amounts     = array_values( array_filter( array_map( 'intval', explode( ',', $a
 if ( empty( $amounts ) ) {
 	$amounts = [ 15, 30, 60 ];
 }
+
+$bank_info        = trim( (string) ip_opt( 'donate_bank_info', '' ) );
+$swift_info       = trim( (string) ip_opt( 'swift_bank_info', '' ) );
+$fee_note         = trim( (string) ip_opt( 'donate_fee_note', '' ) );
+$gw_local_url     = trim( (string) ip_opt( 'gateway_local_url', '' ) );
+$gw_local_prov    = trim( (string) ip_opt( 'gateway_local_provider', 'pendiente' ) );
+$gw_intl_url      = trim( (string) ip_opt( 'gateway_intl_url', '' ) );
+$gw_intl_prov     = trim( (string) ip_opt( 'gateway_intl_provider', 'pendiente' ) );
+$turnstile_site   = trim( (string) ip_opt( 'turnstile_site_key', '' ) );
+$turnstile_secret = trim( (string) ip_opt( 'turnstile_secret_key', '' ) );
 ?>
 
 <footer class="ip-footer">
@@ -81,10 +91,8 @@ if ( empty( $amounts ) ) {
 			<h2 class="ip-footer__heading"><?php ip_te( 'Contacto y Legal' ); ?></h2>
 			<ul class="ip-footer__list">
 				<li><?php echo esc_html( $org_city ); ?></li>
-				<?php if ( $contact_mail ) : ?>
+				<?php if ( '' !== $contact_mail ) : ?>
 					<li><a href="mailto:<?php echo esc_attr( $contact_mail ); ?>"><?php echo esc_html( $contact_mail ); ?></a></li>
-				<?php else : ?>
-					<li><?php ip_te( 'Correo institucional configurable en WordPress' ); ?></li>
 				<?php endif; ?>
 				<li><a href="<?php echo esc_url( $contacto_url ); ?>"><?php ip_te( 'Formulario de contacto y alianzas' ); ?></a></li>
 				<li><a href="<?php echo esc_url( $priv_url ); ?>"><?php ip_te( 'Privacidad, LOPDP y Salvaguarda NNA' ); ?></a></li>
@@ -133,6 +141,11 @@ if ( empty( $amounts ) ) {
 				</select>
 			</div>
 
+			<div id="ip-dest-sub-wrap" class="ip-field" style="margin-bottom:14px;" hidden>
+				<label id="ip-dest-sub-label" for="ip-dest-sub"><?php ip_te( 'Especificar destino' ); ?></label>
+				<select id="ip-dest-sub"></select>
+			</div>
+
 			<fieldset style="border:0;padding:0;margin:0 0 14px;">
 				<legend style="font-size:13px;font-weight:600;margin-bottom:8px;"><?php ip_te( 'Selecciona o ingresa un monto (USD)' ); ?></legend>
 				<div class="ip-amount-grid">
@@ -146,6 +159,7 @@ if ( empty( $amounts ) ) {
 						<input type="number" id="ip-custom-amount" min="1" step="1" placeholder="<?php ip_ta( 'Otro' ); ?>" style="width:100%;min-height:44px;padding:8px;border:1.5px solid var(--ip-navy);border-radius:4px;text-align:center;font-weight:600;">
 					</div>
 				</div>
+				<div id="ip-impact-hint" class="ip-impact-hint" hidden></div>
 			</fieldset>
 
 			<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
@@ -158,27 +172,82 @@ if ( empty( $amounts ) ) {
 					<label for="ip-donor-name"><?php ip_te( 'Nombre completo' ); ?></label>
 					<input type="text" id="ip-donor-name" name="donor_name" required autocomplete="name">
 				</div>
-				<div class="ip-field">
-					<label for="ip-donor-email"><?php ip_te( 'Correo electrónico (para confirmación y seguimiento)' ); ?></label>
-					<input type="email" id="ip-donor-email" name="donor_email" required autocomplete="email">
+				<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;">
+					<div class="ip-field">
+						<label for="ip-donor-email"><?php ip_te( 'Correo electrónico' ); ?></label>
+						<input type="email" id="ip-donor-email" name="donor_email" required autocomplete="email">
+					</div>
+					<div class="ip-field">
+						<label for="ip-donor-country"><?php ip_te( 'País (opcional)' ); ?></label>
+						<input type="text" id="ip-donor-country" name="donor_country" autocomplete="country-name" placeholder="<?php ip_ta( 'Ej. Ecuador' ); ?>">
+					</div>
 				</div>
 				<div class="ip-field">
 					<label for="ip-payment-method"><?php ip_te( 'Medio de aporte' ); ?></label>
 					<select id="ip-payment-method" name="payment_method">
 						<option value="transferencia"><?php ip_te( 'Transferencia bancaria (Ecuador)' ); ?></option>
-						<option value="pasarela_local"><?php ip_te( 'Pasarela local Ecuador (configurable por la ONG)' ); ?></option>
-						<option value="pasarela_internacional"><?php ip_te( 'Pasarela internacional (donantes del exterior)' ); ?></option>
+						<?php if ( '' !== $swift_info ) : ?>
+							<option value="transferencia_swift"><?php ip_te( 'Transferencia bancaria internacional (SWIFT)' ); ?></option>
+						<?php endif; ?>
+						<?php if ( '' !== $gw_local_url ) : ?>
+							<option value="pasarela_local">
+								<?php
+								echo esc_html(
+									'pendiente' !== $gw_local_prov
+										? sprintf( ip_t( 'Pago en línea Ecuador (%s)' ), ucfirst( $gw_local_prov ) )
+										: ip_t( 'Pago en línea (Ecuador)' )
+								);
+								?>
+							</option>
+						<?php endif; ?>
+						<?php if ( '' !== $gw_intl_url ) : ?>
+							<option value="pasarela_internacional">
+								<?php
+								echo esc_html(
+									'pendiente' !== $gw_intl_prov
+										? sprintf( ip_t( 'Pago en línea internacional (%s)' ), ucfirst( $gw_intl_prov ) )
+										: ip_t( 'Pago en línea internacional' )
+								);
+								?>
+							</option>
+						<?php endif; ?>
 					</select>
 				</div>
 			</div>
 
-			<div class="ip-notice" style="margin-bottom:14px;font-size:13px;">
-				<strong><?php ip_te( 'Información sobre transferencias y costos:' ); ?></strong><br>
-				<?php echo esc_html( ip_opt( 'donate_bank_info', '' ) ); ?><br>
-				<span style="color:var(--ip-muted-text);"><?php echo esc_html( ip_opt( 'donate_fee_note', '' ) ); ?></span>
+			<?php if ( '' !== $bank_info || '' !== $fee_note ) : ?>
+				<div class="ip-notice" style="margin-bottom:14px;font-size:13px;">
+					<?php if ( '' !== $bank_info ) : ?>
+						<strong><?php ip_te( 'Datos para transferencia bancaria:' ); ?></strong><br>
+						<span style="white-space:pre-line;"><?php echo esc_html( $bank_info ); ?></span>
+						<?php if ( '' !== $fee_note ) : ?><br><br><?php endif; ?>
+					<?php endif; ?>
+					<?php if ( '' !== $fee_note ) : ?>
+						<span style="color:var(--ip-muted-text);"><?php echo esc_html( $fee_note ); ?></span>
+					<?php endif; ?>
+				</div>
+			<?php endif; ?>
+
+			<div style="display:grid;gap:8px;margin-bottom:14px;">
+				<label class="ip-check-field">
+					<input type="checkbox" id="ip-donor-lopdp" name="lopdp_consent" value="1" required>
+					<span>
+						<?php ip_te( 'Autorizo el tratamiento de mis datos para gestionar este aporte conforme a la' ); ?>
+						<a href="<?php echo esc_url( $priv_url ); ?>" target="_blank" rel="noopener noreferrer" class="ip-link-inline"><?php ip_te( 'Política de Privacidad (LOPDP)' ); ?></a>.
+					</span>
+				</label>
+				<label class="ip-check-field">
+					<input type="checkbox" id="ip-donor-news" name="newsletter_optin" value="1">
+					<span><?php ip_te( 'Deseo recibir informes periódicos de impacto y novedades de la asociación (opcional).' ); ?></span>
+				</label>
 			</div>
 
+			<?php if ( '' !== $turnstile_site && '' !== $turnstile_secret ) : ?>
+				<div class="cf-turnstile" data-sitekey="<?php echo esc_attr( $turnstile_site ); ?>" style="margin-bottom:14px;"></div>
+			<?php endif; ?>
+
 			<div id="ip-donation-feedback" class="ip-feedback" role="status" aria-live="polite"></div>
+			<div id="ip-donation-receipt" class="ip-copy-box" hidden></div>
 
 			<button type="submit" id="ip-submit-donation" class="ip-btn ip-btn--gold ip-btn--full">
 				<?php ip_te( 'Registrar y continuar con mi aporte' ); ?>
